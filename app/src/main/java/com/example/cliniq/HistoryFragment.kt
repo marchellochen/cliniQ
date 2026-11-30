@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.cliniq.databinding.FragmentHistoryBinding
 import com.example.cliniq.databinding.ItemHistoryBinding
+import kotlinx.coroutines.CancellationException
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -58,7 +59,16 @@ class HistoryFragment : Fragment() {
         ClinicRepo.loadDoctors()
 
         val items = ClinicRepo.loadHistory()
-        binding.rvHistory.adapter = HistoryAdapter(items)
+
+        val prescriptions = try {
+            ClinicRepo.loadPrescriptions(items.map { it.id })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyMap()
+        }
+
+        binding.rvHistory.adapter = HistoryAdapter(items, prescriptions)
         binding.tvEmpty.isVisible = items.isEmpty()
     }
 }
@@ -79,6 +89,7 @@ private fun formatDate(iso: String?): String = try {
 /** One row (item_history.xml) per past appointment. */
 class HistoryAdapter(
     private val items: List<Appointment>,
+    private val prescriptions: Map<Long, Prescription> = emptyMap(),
 ) : RecyclerView.Adapter<HistoryAdapter.ViewHolder>() {
 
     class ViewHolder(val binding: ItemHistoryBinding) : RecyclerView.ViewHolder(binding.root)
@@ -110,11 +121,28 @@ class HistoryAdapter(
         b.tvPharmacy.isVisible = appt.pharmacyQueueNo != null
         b.tvPharmacy.text = "Pharmacy queue: ${appt.pharmacyQueueNo}"
 
+        val prescription = prescriptions[appt.id]
+        b.tvPrescription.isVisible = prescription != null
+        if (prescription != null) {
+            holder.itemView.setOnClickListener {
+                PrescriptionDetailActivity.open(
+                    it.context,
+                    prescription,
+                    doctorLine = b.tvDoctor.text.toString(),
+                    dateLine = b.tvDate.text.toString(),
+                )
+            }
+        } else {
+            holder.itemView.setOnClickListener(null)
+            holder.itemView.isClickable = false
+        }
+
         // Status label and its color
         val (label, color) = when (appt.status) {
             "waiting" -> "Waiting" to R.color.status_waiting
+            "called" -> "Your turn" to R.color.status_waiting
             "awaiting_medicine" -> "Awaiting medicine" to R.color.status_pharmacy
-            "completed" -> "Completed" to R.color.status_done
+            "completed", "done" -> "Completed" to R.color.status_done
             else -> "Cancelled" to R.color.status_cancelled
         }
         b.tvStatus.text = label

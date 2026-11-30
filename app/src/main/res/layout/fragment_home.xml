@@ -192,6 +192,24 @@
             android:visibility="gone"
             app:icon="@drawable/ic_qr_code" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnConsultations"
+            style="@style/BigButtonOutlined"
+            android:layout_marginTop="8dp"
+            android:text="Consultations"
+            android:textAllCaps="false"
+            android:visibility="gone"
+            app:icon="@drawable/ic_work" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPharmacy"
+            style="@style/BigButtonOutlined"
+            android:layout_marginTop="8dp"
+            android:text="Pharmacy Queue"
+            android:textAllCaps="false"
+            android:visibility="gone"
+            app:icon="@drawable/ic_check_circle" />
+
 
         <!-- MESSAGE -->
         <com.google.android.material.card.MaterialCardView

@@ -5,11 +5,16 @@ import io.github.jan.supabase.auth.*
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.*
+import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.put
+import java.time.Duration
+import java.time.OffsetDateTime
 
 
 // ---------------------------------------------------------------------------
@@ -72,11 +77,76 @@ data class Appointment(
     @SerialName("appointment_date") val appointmentDate: String? = null,
     @SerialName("qr_token") val qrToken: String? = null,
     @SerialName("called_at") val calledAt: String? = null,
+    @SerialName("pharmacy_status") val pharmacyStatus: String? = null,
 ) {
 
     val qrPayload: String
         get() = "CLINIQ:$id:$queueNo"
 }
+
+@Serializable
+data class PrescriptionItem(
+    val id: Long,
+    @SerialName("medicine_name") val medicineName: String,
+    val dosage: String? = null,
+    val instructions: String? = null,
+    val quantity: Int? = null,
+)
+
+@Serializable
+data class Prescription(
+    val id: Long,
+    @SerialName("appointment_id") val appointmentId: Long,
+    val diagnosis: String? = null,
+    val notes: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("prescription_items") val items: List<PrescriptionItem> = emptyList(),
+)
+
+@Serializable
+data class PharmacyTicket(
+    @SerialName("appointment_id") val appointmentId: Long,
+    @SerialName("pharmacy_queue_no") val pharmacyQueueNo: String? = null,
+    @SerialName("pharmacy_status") val pharmacyStatus: String? = null,
+    @SerialName("patient_name") val patientName: String? = null,
+    val allergies: String? = null,
+    @SerialName("doctor_name") val doctorName: String? = null,
+    val diagnosis: String? = null,
+    val notes: String? = null,
+    val items: List<PrescriptionItem> = emptyList(),
+)
+
+@Serializable
+data class ConsultationPatient(
+    @SerialName("appointment_id") val appointmentId: Long,
+    @SerialName("queue_no") val queueNo: String? = null,
+    @SerialName("called_at") val calledAt: String? = null,
+    val symptoms: String? = null,
+    val duration: String? = null,
+    @SerialName("doctor_name") val doctorName: String? = null,
+    val room: String? = null,
+    @SerialName("patient_name") val patientName: String? = null,
+    @SerialName("date_of_birth") val dateOfBirth: String? = null,
+    val gender: String? = null,
+    @SerialName("blood_type") val bloodType: String? = null,
+    val allergies: String? = null,
+    val conditions: String? = null,
+    val medications: String? = null,
+)
+
+@Serializable
+data class MedicineInput(
+    @SerialName("medicine_name") val medicineName: String,
+    val dosage: String? = null,
+    val instructions: String? = null,
+    val quantity: Int? = null,
+)
+
+@Serializable
+data class ConsultationResult(
+    val status: String,
+    @SerialName("pharmacy_queue_no") val pharmacyQueueNo: String? = null,
+)
 
 
 /** Result of the get_now_serving RPC. */
@@ -178,7 +248,12 @@ object ClinicRepo {
 
     fun hasSession() = supabase.auth.currentSessionOrNull() != null
 
-    suspend fun signUp(name: String, email: String, password: String) {
+    suspend fun signUp(
+        name: String,
+        email: String,
+        password: String,
+        details: Map<String, String?> = emptyMap(),
+    ) {
         clear()
 
         supabase.auth.signUpWith(Email) {
@@ -188,6 +263,7 @@ object ClinicRepo {
             data = buildJsonObject {
                 // The database trigger copies this into the profiles table.
                 put("full_name", name)
+                details.forEach { (key, value) -> if (value != null) put(key, value) }
             }
         }
     }
@@ -215,8 +291,8 @@ object ClinicRepo {
     // ----- Loading data -----
 
     suspend fun refreshHome() {
-        loadDoctors()
         loadProfile()
+        loadDoctors()
         loadActive()
     }
 
@@ -270,17 +346,13 @@ object ClinicRepo {
         val id = uid()
         val previous = appointment
 
-        appointment = supabase.from("appointments")
-            .select {
-                filter {
-                    eq("user_id", id)
-                    isIn("status", listOf("waiting", "called", "awaiting_medicine"))
-                }
-                order("created_at", Order.DESCENDING)
-                limit(1)
-            }
-            .decodeList<Appointment>()
-            .firstOrNull()
+        var active = fetchActive(id)
+        if (active != null && isStalePharmacy(active)) {
+            closeStalePharmacy(listOf(active))
+            lastMessage = "Your pharmacy queue was closed automatically after 24 hours."
+            active = fetchActive(id)
+        }
+        appointment = active
 
         // The ticket we were showing left the active list: it may have just been completed
         if (appointment == null && previous != null) {
@@ -301,6 +373,47 @@ object ClinicRepo {
             ?.takeIf { it.status == "waiting" }
             ?.let { fetchPeopleAhead(it.id) }
             ?: 0
+    }
+
+    private suspend fun fetchActive(userId: String): Appointment? =
+        supabase.from("appointments")
+            .select {
+                filter {
+                    eq("user_id", userId)
+                    isIn("status", listOf("waiting", "called", "awaiting_medicine"))
+                }
+                order("created_at", Order.DESCENDING)
+                limit(1)
+            }
+            .decodeList<Appointment>()
+            .firstOrNull()
+
+    private val pharmacyTimeout = Duration.ofHours(24)
+
+    private fun isStalePharmacy(appt: Appointment): Boolean {
+        if (appt.status != "awaiting_medicine") return false
+
+        val since = (appt.calledAt ?: appt.createdAt)
+            ?.let { runCatching { OffsetDateTime.parse(it) }.getOrNull() }
+            ?: return false
+
+        return Duration.between(since, OffsetDateTime.now()) > pharmacyTimeout
+    }
+
+    private suspend fun closeStalePharmacy(list: List<Appointment>): List<Appointment> {
+        val stale = list.filter(::isStalePharmacy).map { it.id }
+        if (stale.isEmpty()) return list
+
+        supabase.from("appointments").update({
+            set("status", "completed")
+        }) {
+            filter {
+                isIn("id", stale)
+                eq("status", "awaiting_medicine")
+            }
+        }
+
+        return list.map { if (it.id in stale) it.copy(status = "completed") else it }
     }
 
     /** Who is being served by this doctor right now, and how many patients are still waiting. */
@@ -346,7 +459,7 @@ object ClinicRepo {
     suspend fun loadHistory(): List<Appointment> {
         val id = uid()
 
-        return supabase.from("appointments")
+        val list = supabase.from("appointments")
             .select {
                 filter {
                     eq("user_id", id)
@@ -354,6 +467,63 @@ object ClinicRepo {
                 order("created_at", Order.DESCENDING)
             }
             .decodeList<Appointment>()
+
+        return closeStalePharmacy(list)
+    }
+
+
+    private val prescriptionColumns = Columns.raw("*, prescription_items(*)")
+
+    suspend fun loadPrescription(appointmentId: Long): Prescription? =
+        supabase.from("prescriptions")
+            .select(prescriptionColumns) {
+                filter { eq("appointment_id", appointmentId) }
+                limit(1)
+            }
+            .decodeList<Prescription>()
+            .firstOrNull()
+
+    suspend fun loadPrescriptions(appointmentIds: List<Long>): Map<Long, Prescription> {
+        if (appointmentIds.isEmpty()) return emptyMap()
+
+        return supabase.from("prescriptions")
+            .select(prescriptionColumns) {
+                filter { isIn("appointment_id", appointmentIds) }
+            }
+            .decodeList<Prescription>()
+            .associateBy { it.appointmentId }
+    }
+
+    suspend fun loadPharmacyQueue(): List<PharmacyTicket> =
+        supabase.postgrest.rpc("get_pharmacy_queue").decodeAs<List<PharmacyTicket>>()
+
+    suspend fun loadConsultationQueue(): List<ConsultationPatient> =
+        supabase.postgrest.rpc("get_consultation_queue").decodeAs<List<ConsultationPatient>>()
+
+    suspend fun finishConsultation(
+        appointmentId: Long,
+        diagnosis: String,
+        notes: String,
+        items: List<MedicineInput>,
+    ): ConsultationResult =
+        supabase.postgrest.rpc(
+            "finish_consultation",
+            buildJsonObject {
+                put("p_appointment", appointmentId)
+                put("p_diagnosis", diagnosis)
+                put("p_notes", notes)
+                put("p_items", Json.encodeToJsonElement(ListSerializer(MedicineInput.serializer()), items))
+            }
+        ).decodeAs<ConsultationResult>()
+
+    suspend fun setPharmacyStatus(appointmentId: Long, status: String) {
+        supabase.postgrest.rpc(
+            "set_pharmacy_status",
+            buildJsonObject {
+                put("p_appointment", appointmentId)
+                put("p_status", status)
+            }
+        )
     }
 
 
@@ -410,6 +580,7 @@ object ClinicRepo {
         }
 
         appointment = null
+        completedAppointment = appt.copy(status = "completed")
         lastMessage = "Medicine received. Session complete!"
     }
 

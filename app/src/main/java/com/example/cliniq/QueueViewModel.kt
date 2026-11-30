@@ -12,6 +12,7 @@ data class QueueData(
     val doctor: Doctor?,
     val session: String?,
     val nowServing: NowServing?,
+    val prescription: Prescription?,
 )
 
 sealed interface QueueState {
@@ -27,6 +28,20 @@ class QueueViewModel : ViewModel() {
 
     // scheduleId -> session name, so the lookup happens once
     private val sessions = mutableMapOf<Int, String>()
+
+    private val prescriptions = mutableMapOf<Long, Prescription>()
+
+    private suspend fun loadPrescription(appointmentId: Long): Prescription? {
+        prescriptions[appointmentId]?.let { return it }
+
+        return try {
+            ClinicRepo.loadPrescription(appointmentId)?.also { prescriptions[appointmentId] = it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
 
     /** Re-reads the appointment and the "now serving" info. Keeps the last good state on failure. */
     suspend fun refresh() {
@@ -45,7 +60,13 @@ class QueueViewModel : ViewModel() {
                 ?.takeIf { it.status == "waiting" || it.status == "called" }
                 ?.let { ClinicRepo.getNowServing(it.doctorId) }
 
-            _state.value = QueueState.Success(QueueData(appt, doctor, session, nowServing))
+            val prescription = appt
+                ?.takeIf { it.status in listOf("awaiting_medicine", "done", "completed") }
+                ?.let { loadPrescription(it.id) }
+
+            _state.value = QueueState.Success(
+                QueueData(appt, doctor, session, nowServing, prescription)
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

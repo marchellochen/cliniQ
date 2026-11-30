@@ -26,6 +26,12 @@
         <activity android:name=".StaffScanActivity" />
         <activity android:name=".FormActivity" />
         <activity android:name=".PrescriptionActivity" />
+        <activity android:name=".PrescriptionDetailActivity" />
+        <activity android:name=".PharmacyActivity" />
+        <activity android:name=".ConsultationsActivity" />
+        <activity
+            android:name=".ConsultationFormActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".EditProfileActivity" />
         <activity
             android:name=".SpecialtiesActivity"

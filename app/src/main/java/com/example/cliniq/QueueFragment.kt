@@ -113,6 +113,7 @@ class QueueFragment : Fragment() {
                 binding.tvEmpty.isVisible = false
                 binding.layoutTicket.isVisible = false
                 binding.layoutPharmacy.isVisible = false
+                binding.prescriptionCard.root.isVisible = false
             }
 
             is QueueState.Error -> {
@@ -120,6 +121,7 @@ class QueueFragment : Fragment() {
                 binding.tvEmpty.isVisible = true
                 binding.layoutTicket.isVisible = false
                 binding.layoutPharmacy.isVisible = false
+                binding.prescriptionCard.root.isVisible = false
             }
 
             is QueueState.Success -> renderTicket(state.data)
@@ -136,6 +138,12 @@ class QueueFragment : Fragment() {
         binding.layoutTicket.isVisible =
             status == "waiting" || status == "called" || status == "done" || status == "completed"
 
+        val prescription = data.prescription
+        binding.prescriptionCard.root.isVisible = prescription != null
+        if (prescription != null) {
+            binding.prescriptionCard.render(prescription, ClinicRepo.profile.allergies)
+        }
+
         if (appt == null) {
             shownQr = null
             return
@@ -143,6 +151,10 @@ class QueueFragment : Fragment() {
 
         if (status == "awaiting_medicine") {
             binding.tvPharmacyNo.text = appt.pharmacyQueueNo
+            binding.tvPharmacyHint.text = pharmacyHint(appt)
+            binding.pharmacyTracker.render(appt)
+
+            binding.btnDone.isVisible = appt.pharmacyStatus == null || appt.pharmacyStatus == "ready"
             return
         }
 
