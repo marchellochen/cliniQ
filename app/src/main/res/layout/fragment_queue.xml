@@ -228,6 +228,7 @@
                             android:textStyle="bold" />
 
                         <TextView
+                            android:id="@+id/tvPharmacyHint"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:gravity="center"
@@ -235,12 +236,21 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <include
+                    android:id="@+id/pharmacyTracker"
+                    layout="@layout/view_pharmacy_tracker" />
+
                 <Button
                     android:id="@+id/btnDone"
                     style="@style/BigButton"
                     android:layout_marginTop="24dp"
                     android:text="I've received my medicine" />
             </LinearLayout>
+
+            <include
+                android:id="@+id/prescriptionCard"
+                layout="@layout/view_prescription"
+                android:visibility="gone" />
         </LinearLayout>
     </ScrollView>
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

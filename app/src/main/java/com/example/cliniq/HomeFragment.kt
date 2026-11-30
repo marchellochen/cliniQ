@@ -156,6 +156,14 @@ class HomeFragment : Fragment() {
             startActivity(Intent(requireContext(), StaffScanActivity::class.java))
         }
 
+        binding.btnConsultations.setOnClickListener {
+            startActivity(Intent(requireContext(), ConsultationsActivity::class.java))
+        }
+
+        binding.btnPharmacy.setOnClickListener {
+            startActivity(Intent(requireContext(), PharmacyActivity::class.java))
+        }
+
         // View existing queue ticket.
         binding.btnTicket.setOnClickListener {
             (requireActivity() as HomeActivity)
@@ -272,6 +280,8 @@ class HomeFragment : Fragment() {
         binding.btnBook.text = "Get Queue Number"
 
         binding.btnScanQr.isVisible = ClinicRepo.profile.isStaff == true
+        binding.btnConsultations.isVisible = ClinicRepo.profile.isStaff == true
+        binding.btnPharmacy.isVisible = ClinicRepo.profile.isStaff == true
 
         val message = ClinicRepo.lastMessage
 
@@ -301,7 +311,8 @@ class HomeFragment : Fragment() {
             binding.tvQueueStatus.text = when (appt.status) {
                 "waiting" -> "WAITING"
                 "called" -> "YOUR TURN"
-                "awaiting_medicine" -> "WAITING FOR MEDICINE"
+                "awaiting_medicine" ->
+                    if (appt.pharmacyStatus == "ready") "MEDICINE READY" else "WAITING FOR MEDICINE"
                 else -> appt.status.uppercase()
             }
 
@@ -327,7 +338,7 @@ class HomeFragment : Fragment() {
                 } else if (!inPharmacy) {
                     append("${ClinicRepo.peopleAhead} people ahead of you.")
                 } else {
-                    append("Please proceed to the pharmacy counter.")
+                    append(pharmacyHint(appt))
                 }
             }
 

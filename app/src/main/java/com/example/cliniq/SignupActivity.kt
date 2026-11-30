@@ -217,7 +217,20 @@ class SignupActivity : AppCompatActivity() {
             }
         ) {
             // The database trigger creates the profile row with the full name
-            ClinicRepo.signUp(name, email, pin)
+            val isoDob = toIsoDate(dateOfBirth)
+            val phone = "+62" + phoneDigits.removePrefix("0").removePrefix("62")
+
+            ClinicRepo.signUp(
+                name,
+                email,
+                pin,
+                details = mapOf(
+                    "nik" to nik,
+                    "date_of_birth" to isoDob,
+                    "phone" to phone,
+                    "gender" to gender,
+                ),
+            )
 
             if (ClinicRepo.hasSession()) {
                 // Save the rest of the details; a failure here must not undo the sign up
@@ -226,8 +239,8 @@ class SignupActivity : AppCompatActivity() {
                         Profile(
                             fullName = name,
                             nik = nik,
-                            dateOfBirth = toIsoDate(dateOfBirth),
-                            phone = "+62" + phoneDigits.removePrefix("0").removePrefix("62"),
+                            dateOfBirth = isoDob,
+                            phone = phone,
                             gender = gender,
                         )
                     )
