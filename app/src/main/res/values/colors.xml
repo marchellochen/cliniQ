@@ -10,4 +10,5 @@
 
     <color name="dark_navy">#17243A</color>
     <color name="login_field_bg">#EEF2FF</color>
+    <color name="step_inactive">#D6DEEA</color>
 </resources>
