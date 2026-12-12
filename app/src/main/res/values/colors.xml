@@ -1,7 +1,7 @@
 <resources>
-    <color name="teal">#006493</color>
-    <color name="teal_dark">#004B70</color>
-    <color name="scrub_blue">#006493</color>
+    <color name="teal">#0B6E79</color>
+    <color name="teal_dark">#0A5560</color>
+    <color name="scrub_blue">#0B6E79</color>
     <color name="mint">#F0F7FF</color>
     <color name="bg">#FFFFFF</color>
     <color name="white">#FFFFFF</color>
@@ -10,5 +10,17 @@
 
     <color name="dark_navy">#17243A</color>
     <color name="login_field_bg">#EEF2FF</color>
-    <color name="step_inactive">#D6DEEA</color>
+    <color name="step_inactive">#DCE3E2</color>
+
+    <color name="brand_blue">#2F6FB6</color>
+    <color name="ink">#0E2F33</color>
+    <color name="ink_label">#33474A</color>
+    <color name="muted">#5B6B6D</color>
+    <color name="hint">#8A9A9C</color>
+    <color name="line">#DCE3E2</color>
+    <color name="divider">#E6ECEB</color>
+    <color name="ground">#F5F7F6</color>
+    <color name="teal_50">#E2F0F1</color>
+    <color name="teal_on_dark">#CFE6E8</color>
+    <color name="field_error">#B42318</color>
 </resources>

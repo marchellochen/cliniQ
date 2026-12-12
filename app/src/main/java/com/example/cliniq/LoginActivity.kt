@@ -1,10 +1,16 @@
 package com.example.cliniq
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import com.example.cliniq.databinding.ActivityLoginBinding
 import io.github.jan.supabase.auth.auth
 
@@ -12,10 +18,15 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var binding: ActivityLoginBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        )
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
         supportActionBar?.hide()
+        applyInsets()
 
         if (BuildConfig.SUPABASE_URL.isBlank() || BuildConfig.SUPABASE_ANON_KEY.isBlank()) {
             Toast.makeText(this, "Add SUPABASE_URL and SUPABASE_ANON_KEY to local.properties, then rebuild", Toast.LENGTH_LONG).show()
@@ -85,6 +96,17 @@ class LoginActivity : AppCompatActivity() {
         }
 
         binding.tvGoSignup.setOnClickListener { startActivity(Intent(this, SignupActivity::class.java)) }
+    }
+
+    private fun applyInsets() {
+        val headerTop = binding.loginHeaderContent.paddingTop
+        val sheetBottom = binding.loginSheet.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            binding.loginHeaderContent.updatePadding(top = headerTop + bars.top)
+            binding.loginSheet.updatePadding(bottom = sheetBottom + bars.bottom)
+            insets
+        }
     }
 
     private fun goHome() {

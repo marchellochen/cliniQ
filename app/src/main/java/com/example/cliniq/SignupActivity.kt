@@ -5,7 +5,7 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.util.Patterns
 import android.view.View
-import android.widget.ArrayAdapter
+import android.widget.GridLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.example.cliniq.databinding.ActivitySignupBinding
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputLayout
 
@@ -22,8 +23,10 @@ class SignupActivity : AppCompatActivity() {
 
     private var step = 1
     private var dob: String? = null
+    private var bloodType: String? = null
+    private val bloodButtons = mutableListOf<MaterialButton>()
 
-    private val bloodTypes = listOf("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "Not sure")
+    private val bloodTypes = listOf("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
 
     private val stepBack = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = showStep(step - 1)
@@ -38,12 +41,11 @@ class SignupActivity : AppCompatActivity() {
 
         step = savedInstanceState?.getInt(KEY_STEP) ?: 1
         dob = savedInstanceState?.getString(KEY_DOB)
+        bloodType = savedInstanceState?.getString(KEY_BLOOD)
 
         onBackPressedDispatcher.addCallback(this, stepBack)
 
-        binding.actBloodType.setAdapter(
-            ArrayAdapter(this, android.R.layout.simple_list_item_1, bloodTypes)
-        )
+        buildBloodTypes()
 
         setupLiveValidation()
 
@@ -56,9 +58,8 @@ class SignupActivity : AppCompatActivity() {
         }
         showDob()
 
-        binding.toggleGender.addOnButtonCheckedListener { _, _, isChecked ->
-            if (isChecked) binding.tvGenderError.isVisible = false
-        }
+        binding.btnMale.setOnClickListener { selectGender(binding.btnMale) }
+        binding.btnFemale.setOnClickListener { selectGender(binding.btnFemale) }
 
         binding.cbAgreement.setOnCheckedChangeListener { _, checked ->
             if (checked) binding.tvAgreementError.isVisible = false
@@ -78,6 +79,7 @@ class SignupActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_STEP, step)
         outState.putString(KEY_DOB, dob)
+        outState.putString(KEY_BLOOD, bloodType)
     }
 
     private fun showStep(target: Int) {
@@ -88,9 +90,9 @@ class SignupActivity : AppCompatActivity() {
         binding.layoutStep3.isVisible = step == 3
 
         val (title, subtitle) = when (step) {
-            1 -> "Personal details" to "Use the details exactly as they appear on your ID card."
-            2 -> "Account" to "You'll use your email and password to log in."
-            else -> "Health information" to "A few details for safer care. You can skip any of them."
+            1 -> "Your personal details" to "Use the details exactly as they appear on your ID card (KTP)."
+            2 -> "Set up your login" to "You'll use your email and password to log in."
+            else -> "Health information" to "Optional. Skip anything you're not sure about."
         }
         binding.tvStepCount.text = "Step $step of 3"
         binding.tvStepTitle.text = title
@@ -100,9 +102,14 @@ class SignupActivity : AppCompatActivity() {
             val color = if (index < step) R.color.teal else R.color.step_inactive
             bar.backgroundTintList = ColorStateList.valueOf(getColor(color))
         }
+        listOf(binding.tvStepLabel1, binding.tvStepLabel2, binding.tvStepLabel3).forEachIndexed { index, label ->
+            val current = index + 1 == step
+            label.setTextColor(getColor(if (index < step) R.color.teal else R.color.muted))
+            label.setTypeface(null, if (current) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+        }
 
         binding.btnBack.isVisible = step > 1
-        binding.btnNext.text = if (step == 3) "Create account" else "Next"
+        binding.btnNext.text = if (step == 3) "Create account" else "Continue"
         stepBack.isEnabled = step > 1
 
         binding.scroll.scrollTo(0, 0)
@@ -197,7 +204,7 @@ class SignupActivity : AppCompatActivity() {
             binding.tilDob.error = "Please select your date of birth"
             ok = false
         }
-        if (binding.toggleGender.checkedButtonId == View.NO_ID) {
+        if (!binding.btnMale.isChecked && !binding.btnFemale.isChecked) {
             binding.tvGenderError.isVisible = true
             ok = false
         }
@@ -242,6 +249,56 @@ class SignupActivity : AppCompatActivity() {
 
     private fun TextView.optional(): String? = value().ifEmpty { null }
 
+    private fun selectGender(selected: MaterialButton) {
+        binding.btnMale.isChecked = selected == binding.btnMale
+        binding.btnFemale.isChecked = selected == binding.btnFemale
+        binding.tvGenderError.isVisible = false
+    }
+
+    private fun buildBloodTypes() {
+        val gap = (8 * resources.displayMetrics.density).toInt()
+        val height = (44 * resources.displayMetrics.density).toInt()
+        bloodTypes.forEachIndexed { index, type ->
+            val button = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle)
+            button.textSize = 15f
+            button.setTypeface(null, android.graphics.Typeface.BOLD)
+            button.isCheckable = true
+            button.text = type
+            button.isAllCaps = false
+            button.letterSpacing = 0f
+            button.insetTop = 0
+            button.insetBottom = 0
+            button.cornerRadius = gap
+            button.strokeWidth = (1.5f * resources.displayMetrics.density).toInt()
+            button.strokeColor = getColorStateList(R.color.option_stroke)
+            button.backgroundTintList = getColorStateList(R.color.option_bg)
+            button.setTextColor(getColorStateList(R.color.option_text))
+            button.rippleColor = getColorStateList(R.color.teal_50)
+            button.layoutParams = GridLayout.LayoutParams(
+                GridLayout.spec(index / 4),
+                GridLayout.spec(index % 4, 1f)
+            ).apply {
+                width = 0
+                this.height = height
+                if (index % 4 != 0) marginStart = gap
+                if (index >= 4) topMargin = gap
+            }
+            button.setOnClickListener { chooseBloodType(if (bloodType == type) null else type) }
+            bloodButtons += button
+            binding.gridBloodType.addView(button)
+        }
+        binding.tvBloodUnknown.setOnClickListener {
+            chooseBloodType(if (bloodType == NOT_SURE) null else NOT_SURE)
+        }
+        chooseBloodType(bloodType)
+    }
+
+    private fun chooseBloodType(type: String?) {
+        bloodType = type
+        bloodButtons.forEach { it.isChecked = it.text == type }
+        binding.tvBloodUnknown.text = if (type == NOT_SURE) "✓ I don't know" else "I don't know"
+    }
+
     private fun showTerms() {
         MaterialAlertDialogBuilder(this)
             .setTitle("Terms & Privacy Policy")
@@ -267,8 +324,8 @@ class SignupActivity : AppCompatActivity() {
             nik = binding.etNik.value(),
             dateOfBirth = dob,
             phone = "+62" + phoneDigits(),
-            gender = if (binding.toggleGender.checkedButtonId == R.id.btnMale) "Male" else "Female",
-            bloodType = binding.actBloodType.optional(),
+            gender = if (binding.btnMale.isChecked) "Male" else "Female",
+            bloodType = bloodType,
             allergies = binding.etAllergies.optional(),
             conditions = binding.etConditions.optional(),
             medications = binding.etMedications.optional(),
@@ -335,5 +392,7 @@ class SignupActivity : AppCompatActivity() {
     companion object {
         private const val KEY_STEP = "step"
         private const val KEY_DOB = "dob"
+        private const val KEY_BLOOD = "blood"
+        private const val NOT_SURE = "Not sure"
     }
 }
