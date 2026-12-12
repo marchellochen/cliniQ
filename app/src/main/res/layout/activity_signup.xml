@@ -5,7 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/login_field_bg"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -187,12 +188,18 @@
                     app:boxCornerRadiusBottomStart="9dp"
                     app:boxCornerRadiusBottomEnd="9dp"
                     app:boxStrokeWidth="0dp"
-                    app:boxStrokeWidthFocused="0dp">
+                    app:boxStrokeWidthFocused="0dp"
+                    app:hintEnabled="false">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etName"
                         android:layout_width="match_parent"
-                        android:layout_height="46dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:gravity="center_vertical|start"
+                        android:paddingTop="0dp"
+                        android:paddingBottom="0dp"
+                        android:includeFontPadding="false"
                         android:hint="Example: John Smith"
                         android:inputType="textPersonName|textCapWords"
                         android:paddingStart="12dp"
@@ -239,12 +246,18 @@
                     app:boxCornerRadiusBottomStart="9dp"
                     app:boxCornerRadiusBottomEnd="9dp"
                     app:boxStrokeWidth="0dp"
-                    app:boxStrokeWidthFocused="0dp">
+                    app:boxStrokeWidthFocused="0dp"
+                    app:hintEnabled="false">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etNik"
                         android:layout_width="match_parent"
-                        android:layout_height="46dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:gravity="center_vertical|start"
+                        android:paddingTop="0dp"
+                        android:paddingBottom="0dp"
+                        android:includeFontPadding="false"
                         android:hint="Enter your 16-digit NIK"
                         android:inputType="number"
                         android:maxLength="16"
@@ -283,12 +296,18 @@
                     app:boxCornerRadiusBottomStart="9dp"
                     app:boxCornerRadiusBottomEnd="9dp"
                     app:boxStrokeWidth="0dp"
-                    app:boxStrokeWidthFocused="0dp">
+                    app:boxStrokeWidthFocused="0dp"
+                    app:hintEnabled="false">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etDateOfBirth"
                         android:layout_width="match_parent"
-                        android:layout_height="46dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:gravity="center_vertical|start"
+                        android:paddingTop="0dp"
+                        android:paddingBottom="0dp"
+                        android:includeFontPadding="false"
                         android:clickable="true"
                         android:focusable="false"
                         android:hint="dd/mm/yyyy"
@@ -378,9 +397,9 @@
                 <EditText
                     android:id="@+id/etEmail"
                     android:layout_width="match_parent"
-                    android:layout_height="46dp"
+                    android:layout_height="48dp"
                     android:layout_marginTop="5dp"
-                    android:background="@color/login_field_bg"
+                    android:background="@drawable/bg_input_field"
                     android:hint="name@example.com"
                     android:importantForAutofill="yes"
                     android:inputType="textEmailAddress"
@@ -400,9 +419,9 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="46dp"
+                    android:layout_height="48dp"
                     android:layout_marginTop="5dp"
-                    android:background="@color/login_field_bg"
+                    android:background="@drawable/bg_input_field"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="12dp"
@@ -467,12 +486,18 @@
                     app:boxCornerRadiusBottomEnd="9dp"
                     app:boxStrokeWidth="0dp"
                     app:boxStrokeWidthFocused="0dp"
+                    app:hintEnabled="false"
                     app:endIconMode="password_toggle">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etPin"
                         android:layout_width="match_parent"
-                        android:layout_height="46dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:gravity="center_vertical|start"
+                        android:paddingTop="0dp"
+                        android:paddingBottom="0dp"
+                        android:includeFontPadding="false"
                         android:hint="Enter your 6-digit PIN"
                         android:inputType="numberPassword"
                         android:maxLength="6"
