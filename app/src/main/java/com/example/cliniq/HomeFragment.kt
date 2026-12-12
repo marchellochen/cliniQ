@@ -30,85 +30,6 @@ class HomeFragment : Fragment() {
     private val binding get() = _binding!!
 
     // =====================================
-    // SPECIALTY DATA
-    // =====================================
-
-    private data class SpecialtyOption(
-        val name: String,
-        val keywords: List<String>,
-        val iconRes: Int,
-        val excludedKeywords: List<String> = emptyList()
-    )
-
-    private val specialtyCatalog = listOf(
-
-        SpecialtyOption(
-            "General Practice",
-            listOf("dokter umum", "general practitioner", "general practice", "general medicine", "umum"),
-            R.drawable.ic_specialty_general,
-            listOf("surgery", "bedah")
-        ),
-
-        SpecialtyOption(
-            "Internal Medicine",
-            listOf("penyakit dalam", "internal medicine", "sp.pd"),
-            R.drawable.ic_specialty_internal
-        ),
-
-        SpecialtyOption(
-            "Pediatrics",
-            listOf("anak", "pediatric", "pediatri", "sp.a"),
-            R.drawable.ic_specialty_pediatrics,
-            listOf("bedah anak", "pediatric surgery")
-        ),
-
-        SpecialtyOption(
-            "Obstetrics & Gynecology",
-            listOf("obstetri", "obstetric", "ginekologi", "gynecol", "obgyn", "kandungan", "sp.og"),
-            R.drawable.ic_specialty_obgyn
-        ),
-
-        SpecialtyOption(
-            "Cardiology",
-            listOf("jantung", "cardiology", "cardio", "kardiologi", "sp.jp"),
-            R.drawable.ic_specialty_cardiology,
-            listOf("cardiothoracic", "thoracic", "bedah")
-        ),
-
-        SpecialtyOption(
-            "Neurology",
-            listOf("neurolog", "saraf", "sp.n"),
-            R.drawable.ic_specialty_neurology,
-            listOf("bedah saraf", "neurosurgery")
-        ),
-
-        SpecialtyOption(
-            "Dermatology",
-            listOf("kulit", "dermat", "venereolog", "sp.dv"),
-            R.drawable.ic_specialty_dermatology
-        ),
-
-        SpecialtyOption(
-            "Ophthalmology",
-            listOf("mata", "eye", "ophthalm", "oftalm", "sp.m"),
-            R.drawable.ic_specialty_ophthalmology
-        ),
-
-        SpecialtyOption(
-            "ENT (Ear, Nose & Throat)",
-            listOf("tht", "telinga", "hidung", "tenggorok", "otorinolaring"),
-            R.drawable.ic_specialty_ent
-        ),
-
-        SpecialtyOption(
-            "Dentistry",
-            listOf("dokter gigi", "dentistry", "dental", "gigi", "odont"),
-            R.drawable.ic_specialty_dentistry
-        )
-    )
-
-
-    // =====================================
     // CREATE VIEW
     // =====================================
 
@@ -355,29 +276,6 @@ class HomeFragment : Fragment() {
             .joinToString("") { it.first().uppercase() }
             .ifEmpty { "?" }
 
-    // =====================================
-    // MATCH SPECIALTY
-    // =====================================
-
-    private fun matchesSpecialty(
-        doctorSpecialty: String,
-        option: SpecialtyOption
-    ): Boolean {
-
-        val value = doctorSpecialty.trim()
-
-        if (option.excludedKeywords.any {
-                value.contains(it, ignoreCase = true)
-            }) {
-            return false
-        }
-
-        return option.keywords.any {
-            value.contains(it, ignoreCase = true)
-        }
-    }
-
-
     private fun renderSpecialties() {
         val container = binding.layoutSpecialties
         container.removeAllViews()
@@ -386,9 +284,8 @@ class HomeFragment : Fragment() {
         val density = resources.displayMetrics.density
         fun dp(value: Int): Int = (value * density).toInt()
 
-        specialtyCatalog.forEach { option ->
-            val matchingDoctors = ClinicRepo.doctors.filter { matchesSpecialty(it.specialty, option) }
-            val actualSpecialty = matchingDoctors.firstOrNull()?.specialty?.trim()
+        SpecialtyCatalog.options.forEach { option ->
+            val actualSpecialty = SpecialtyCatalog.specialtyFor(option, ClinicRepo.doctors)
 
             val tile = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.VERTICAL
@@ -413,7 +310,7 @@ class HomeFragment : Fragment() {
             tile.addView(icon, LinearLayout.LayoutParams(dp(76), dp(60)))
 
             val title = TextView(requireContext()).apply {
-                text = shortName(option.name)
+                text = option.shortName
                 textSize = 12f
                 gravity = Gravity.CENTER
                 maxLines = 1
@@ -436,15 +333,5 @@ class HomeFragment : Fragment() {
 
             container.addView(tile)
         }
-    }
-
-    private fun shortName(name: String): String = when (name) {
-        "General Practice" -> "General"
-        "Internal Medicine" -> "Internal"
-        "Obstetrics & Gynecology" -> "OB-GYN"
-        "Ophthalmology" -> "Eye"
-        "ENT (Ear, Nose & Throat)" -> "ENT"
-        "Dermatology" -> "Skin"
-        else -> name
     }
 }

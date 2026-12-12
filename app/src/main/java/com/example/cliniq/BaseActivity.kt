@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.example.cliniq.databinding.ViewScreenHeaderBinding
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -37,6 +38,18 @@ fun AppCompatActivity.launchSafely(
 
 /** Shared helpers for every screen except Login and Signup. */
 open class BaseActivity : AppCompatActivity() {
+
+    protected fun setupHeader(header: ViewScreenHeaderBinding, title: String, subtitle: String? = null) {
+        supportActionBar?.hide()
+        header.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        setHeader(header, title, subtitle)
+    }
+
+    protected fun setHeader(header: ViewScreenHeaderBinding, title: String, subtitle: String? = null) {
+        header.tvTitle.text = title
+        header.tvSubtitle.text = subtitle.orEmpty()
+        header.tvSubtitle.visibility = if (subtitle.isNullOrBlank()) View.GONE else View.VISIBLE
+    }
 
     protected fun setupBar(title: String, showBack: Boolean = true) {
         supportActionBar?.title = title

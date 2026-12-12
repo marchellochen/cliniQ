@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mint"
+    android:background="@color/ground"
+    android:fitsSystemWindows="true"
     android:orientation="vertical">
+
+    <include
+        android:id="@+id/screenHeader"
+        layout="@layout/view_screen_header" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -22,67 +26,60 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="20dp"
+                android:paddingTop="14dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="24dp">
 
                 <include
                     android:id="@+id/header"
                     layout="@layout/view_doctor_header" />
 
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/tvAboutTitle"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="2dp">
+                    android:text="About"
+                    android:textColor="@color/ink"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="About"
-                            android:textColor="@color/dark_navy"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvBio"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:textColor="@color/gray"
-                            android:lineSpacingMultiplier="1.1" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                <TextView
+                    android:id="@+id/tvBio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingMultiplier="1.15"
+                    android:textColor="@color/ink_label"
+                    android:textSize="14sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="12dp"
-                    android:text="Schedule"
-                    android:textColor="@color/dark_navy"
-                    android:textSize="16sp"
+                    android:layout_marginTop="20dp"
+                    android:text="Weekly schedule"
+                    android:textColor="@color/ink"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
 
                 <LinearLayout
                     android:id="@+id/scheduleList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_card"
                     android:orientation="vertical" />
 
                 <TextView
                     android:id="@+id/tvNoSchedule"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_card"
                     android:padding="16dp"
-                    android:text="No schedule available"
-                    android:textColor="@color/gray"
+                    android:text="This doctor has no practice schedule yet."
+                    android:textColor="@color/muted"
                     android:visibility="gone" />
             </LinearLayout>
         </ScrollView>
@@ -91,7 +88,8 @@
             android:id="@+id/progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center" />
+            android:layout_gravity="center"
+            android:indeterminateTint="@color/teal" />
 
         <LinearLayout
             android:id="@+id/errorView"
@@ -108,12 +106,16 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:textColor="@color/danger" />
+                android:textColor="@color/field_error" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRetry"
-                style="@style/BigButtonOutlined"
+                style="@style/CliniqSecondaryButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
                 android:layout_marginTop="16dp"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
                 android:text="Try again" />
         </LinearLayout>
     </FrameLayout>
@@ -121,15 +123,18 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white"
-        android:elevation="8dp"
-        android:padding="16dp">
+        android:background="@drawable/bg_top_divider"
+        android:paddingStart="20dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="16dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBook"
-            style="@style/BigButton"
-            android:layout_marginTop="0dp"
+            style="@style/CliniqPrimaryButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
             android:enabled="false"
-            android:text="Book an Appointment" />
+            android:text="Book appointment" />
     </FrameLayout>
 </LinearLayout>

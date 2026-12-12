@@ -34,6 +34,7 @@ class AppointmentFragment : Fragment() {
         binding.btnBrowseSpecialties.setOnClickListener {
             startActivity(
                 Intent(requireContext(), SpecialtiesActivity::class.java)
+                    .putExtra(DoctorsActivity.EXTRA_BOOKING_FLOW, DoctorsActivity.FLOW_APPOINTMENT)
             )
         }
 
@@ -41,6 +42,7 @@ class AppointmentFragment : Fragment() {
         binding.btnBrowseDoctors.setOnClickListener {
             startActivity(
                 Intent(requireContext(), DoctorsActivity::class.java)
+                    .putExtra(DoctorsActivity.EXTRA_BOOKING_FLOW, DoctorsActivity.FLOW_APPOINTMENT)
             )
         }
     }

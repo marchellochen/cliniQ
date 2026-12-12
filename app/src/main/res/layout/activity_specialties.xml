@@ -1,109 +1,102 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mint"
-    android:fillViewport="true">
+    android:background="@color/ground"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_screen_header" />
+
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-        <!-- SEARCH BY DOCTOR NAME (top padding keeps it below the action bar) -->
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Field"
-            android:layout_marginTop="80dp"
-            android:hint="Find a specialist"
-            app:boxBackgroundColor="@color/white"
-            app:startIconDrawable="@drawable/ic_search"
-            app:endIconMode="clear_text">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="14dp"
+            android:paddingBottom="24dp">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etSearchDoctor"
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/SignupField"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                app:endIconMode="clear_text"
+                app:startIconDrawable="@drawable/ic_search_line"
+                app:startIconTint="@color/muted">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSearchDoctor"
+                    style="@style/SignupInput"
+                    android:hint="Search specialty or doctor"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:imeOptions="actionSearch"
-                android:inputType="textPersonName"
-                android:maxLines="1" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="12dp"
+                android:clipToPadding="false"
+                android:paddingStart="20dp"
+                android:paddingEnd="12dp"
+                android:scrollbars="none">
 
-        <!-- SEARCH BY BRANCH -->
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/FieldDropdown"
-            android:layout_marginTop="12dp"
-            android:hint="Branch location"
-            app:boxBackgroundColor="@color/white"
-            app:startIconDrawable="@drawable/ic_location">
+                <LinearLayout
+                    android:id="@+id/layoutBranches"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
 
-            <AutoCompleteTextView
-                android:id="@+id/actBranch"
+            <LinearLayout
+                android:id="@+id/layoutSpecialties"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="none" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginEnd="20dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical" />
 
-        <!-- TITLE -->
-        <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="All Medical Specialties"
-            android:textColor="@color/dark_navy"
-            android:textSize="21sp"
-            android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tvResultsTitle"
+                style="@style/CliniqSectionTitle"
+                android:layout_width="match_parent"
+                android:layout_marginStart="20dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="20dp"
+                android:layout_weight="0"
+                android:text="Doctors"
+                android:visibility="gone" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:text="Choose a medical specialty to find available doctors."
-            android:textColor="@color/gray"
-            android:textSize="12sp" />
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvResults"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:nestedScrollingEnabled="false"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:visibility="gone" />
 
-        <!-- SPECIALTY GRID -->
-        <GridLayout
-            android:id="@+id/layoutSpecialtiesGrid"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:columnCount="2"
-            android:orientation="horizontal" />
-
-        <!-- SEARCH RESULTS -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvResults"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:nestedScrollingEnabled="false"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/tvNoResults"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:padding="20dp"
-            android:text="No doctors found"
-            android:textColor="@color/gray"
-            android:visibility="gone" />
-
-        <!-- EMPTY STATE -->
-        <TextView
-            android:id="@+id/tvEmpty"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:padding="20dp"
-            android:text="No medical specialties available."
-            android:textColor="@color/gray"
-            android:textSize="12sp"
-            android:visibility="gone" />
-
-    </LinearLayout>
-
-</androidx.core.widget.NestedScrollView>
+            <TextView
+                android:id="@+id/tvNoResults"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="24dp"
+                android:text="No doctors or specialties match your search."
+                android:textColor="@color/muted"
+                android:visibility="gone" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>
