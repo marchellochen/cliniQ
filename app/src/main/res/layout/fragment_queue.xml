@@ -31,10 +31,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:letterSpacing="-0.02"
                     android:text="Your queue"
                     android:textColor="@color/ink"
-                    android:textSize="24sp"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
             </LinearLayout>
@@ -69,7 +68,7 @@
                     android:gravity="center"
                     android:text="No active queue"
                     android:textColor="@color/ink"
-                    android:textSize="17sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -135,7 +134,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="It's your turn"
                                 android:textColor="#6B3A06"
-                                android:textSize="18sp"
+                                android:textSize="16sp"
                                 android:textStyle="bold" />
 
                             <TextView
@@ -195,9 +194,8 @@
                             android:layout_height="wrap_content"
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
-                            android:letterSpacing="-0.03"
                             android:textColor="@color/ink"
-                            android:textSize="60sp"
+                            android:textSize="52sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -527,9 +525,8 @@
                             android:layout_weight="1"
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
-                            android:letterSpacing="-0.03"
                             android:textColor="@color/ink"
-                            android:textSize="54sp"
+                            android:textSize="46sp"
                             android:textStyle="bold" />
 
                         <TextView

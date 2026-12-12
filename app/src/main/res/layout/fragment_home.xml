@@ -43,10 +43,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
-                    android:letterSpacing="-0.02"
                     android:maxLines="1"
                     android:textColor="@color/ink"
-                    android:textSize="22sp"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
             </LinearLayout>
@@ -88,7 +87,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
-                android:text="Search doctors or specialties"
+                android:text="Search specialty"
                 android:textColor="@color/hint"
                 android:textSize="15sp" />
 
@@ -184,9 +183,8 @@
                             android:layout_height="wrap_content"
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
-                            android:letterSpacing="-0.02"
                             android:textColor="@color/white"
-                            android:textSize="48sp"
+                            android:textSize="44sp"
                             android:textStyle="bold" />
 
                     </LinearLayout>
@@ -213,7 +211,7 @@
                             android:layout_height="wrap_content"
                             android:fontFeatureSettings="tnum"
                             android:textColor="@color/white"
-                            android:textSize="22sp"
+                            android:textSize="20sp"
                             android:textStyle="bold" />
 
                     </LinearLayout>
@@ -504,7 +502,7 @@
                     android:fontFeatureSettings="tnum"
                     android:includeFontPadding="false"
                     android:textColor="#1F5F99"
-                    android:textSize="20sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
 
             </LinearLayout>

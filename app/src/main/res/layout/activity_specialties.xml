@@ -35,27 +35,11 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etSearchDoctor"
                     style="@style/SignupInput"
-                    android:hint="Search specialty or doctor"
+                    android:hint="Search specialty"
                     android:imeOptions="actionSearch"
                     android:inputType="text"
                     android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:clipToPadding="false"
-                android:paddingStart="20dp"
-                android:paddingEnd="12dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/layoutBranches"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
 
             <LinearLayout
                 android:id="@+id/layoutSpecialties"
@@ -68,33 +52,12 @@
                 android:orientation="vertical" />
 
             <TextView
-                android:id="@+id/tvResultsTitle"
-                style="@style/CliniqSectionTitle"
-                android:layout_width="match_parent"
-                android:layout_marginStart="20dp"
-                android:layout_marginTop="16dp"
-                android:layout_marginEnd="20dp"
-                android:layout_weight="0"
-                android:text="Doctors"
-                android:visibility="gone" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvResults"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:nestedScrollingEnabled="false"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:visibility="gone" />
-
-            <TextView
                 android:id="@+id/tvNoResults"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:padding="24dp"
-                android:text="No doctors or specialties match your search."
+                android:text="No specialty matches your search."
                 android:textColor="@color/muted"
                 android:visibility="gone" />
         </LinearLayout>

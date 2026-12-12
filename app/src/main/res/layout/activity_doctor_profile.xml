@@ -42,7 +42,7 @@
                     android:layout_marginTop="20dp"
                     android:text="About"
                     android:textColor="@color/ink"
-                    android:textSize="17sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -60,7 +60,7 @@
                     android:layout_marginTop="20dp"
                     android:text="Weekly schedule"
                     android:textColor="@color/ink"
-                    android:textSize="17sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <LinearLayout

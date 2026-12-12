@@ -149,7 +149,7 @@ class AppointmentFormActivity : BaseActivity() {
                 }
             }
             card.addView(label(option.date.format(DateTimeFormatter.ofPattern("EEE", Locale.ENGLISH)), 12f, if (on) R.color.teal_on_dark else R.color.muted, false))
-            card.addView(label(option.date.dayOfMonth.toString(), 22f, if (on) R.color.white else R.color.ink, true))
+            card.addView(label(option.date.dayOfMonth.toString(), 20f, if (on) R.color.white else R.color.ink, true))
             card.addView(label(status, 11f, if (on) R.color.teal_on_dark else R.color.muted, true))
             container.addView(card, LinearLayout.LayoutParams(dp(64), dp(76)).apply { marginEnd = dp(8) })
         }

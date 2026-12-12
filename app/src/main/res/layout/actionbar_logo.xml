@@ -10,7 +10,7 @@
         android:layout_height="wrap_content"
         android:text="clini"
         android:textColor="@color/teal_dark"
-        android:textSize="22sp"
+        android:textSize="20sp"
         android:textStyle="bold" />
 
     <ImageView

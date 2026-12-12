@@ -68,31 +68,4 @@
             android:importantForAccessibility="no"
             android:src="@drawable/ic_chevron_right" />
     </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/layoutNext"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:background="@drawable/bg_top_divider"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingTop="12dp">
-
-        <TextView
-            android:id="@+id/tvNext"
-            style="@style/CliniqPill" />
-
-        <TextView
-            android:id="@+id/tvDays"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:gravity="end"
-            android:maxLines="1"
-            android:textColor="@color/muted"
-            android:textSize="13sp" />
-    </LinearLayout>
 </LinearLayout>
