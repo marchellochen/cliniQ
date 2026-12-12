@@ -37,19 +37,6 @@
                     android:textSize="24sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/tvLive"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:drawablePadding="6dp"
-                    android:gravity="center_vertical"
-                    android:text="Live · updates every 5s"
-                    android:textColor="@color/muted"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:visibility="gone"
-                    app:drawableStartCompat="@drawable/bg_live_dot" />
-
             </LinearLayout>
 
             <LinearLayout

@@ -124,7 +124,6 @@ class QueueFragment : Fragment() {
         when (state) {
             QueueState.Loading -> {
                 binding.layoutEmpty.isVisible = false
-                binding.tvLive.isVisible = false
                 binding.layoutTicket.isVisible = false
                 binding.layoutPharmacy.isVisible = false
                 binding.prescriptionCard.root.isVisible = false
@@ -134,7 +133,6 @@ class QueueFragment : Fragment() {
                 binding.tvEmpty.text = "Couldn't load your queue"
                 binding.tvEmptySub.text = "${state.message}\nPull down to try again."
                 binding.layoutEmpty.isVisible = true
-                binding.tvLive.isVisible = false
                 binding.layoutTicket.isVisible = false
                 binding.layoutPharmacy.isVisible = false
                 binding.prescriptionCard.root.isVisible = false
@@ -151,7 +149,6 @@ class QueueFragment : Fragment() {
         binding.tvEmpty.text = "No active queue"
         binding.tvEmptySub.text = "Book a doctor from Home to get a queue number."
         binding.layoutEmpty.isVisible = appt == null
-        binding.tvLive.isVisible = status == "waiting" || status == "called" || status == "awaiting_medicine"
         binding.layoutPharmacy.isVisible = status == "awaiting_medicine"
         binding.layoutTicket.isVisible =
             status == "booked" || status == "waiting" || status == "called" ||

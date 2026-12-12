@@ -340,16 +340,13 @@ class HomeFragment : Fragment() {
         binding.tvUpcomingDay.text = date?.dayOfWeek?.getDisplayName(TextStyle.SHORT, Locale.ENGLISH).orEmpty()
         binding.tvUpcomingDate.text = date?.dayOfMonth?.toString() ?: "–"
         binding.tvUpcomingDoctor.text = doctor?.name ?: "Appointment"
-        binding.tvUpcomingInfo.text = listOfNotNull(
-            doctor?.specialty?.takeIf { it.isNotBlank() },
-            appt.queueNo
-        ).joinToString(" · ")
+        binding.tvUpcomingInfo.text = "Queue ${appt.queueNo}"
     }
 
     private fun greeting(): String = when (LocalTime.now().hour) {
-        in 4..10 -> "Good morning,"
-        in 11..14 -> "Good afternoon,"
-        in 15..18 -> "Good evening,"
+        in 4..11 -> "Good morning,"
+        in 12..16 -> "Good afternoon,"
+        in 17..21 -> "Good evening,"
         else -> "Hello,"
     }
 
