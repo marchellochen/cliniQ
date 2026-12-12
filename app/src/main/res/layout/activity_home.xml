@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/mint"
+    android:background="@color/ground"
     android:fitsSystemWindows="true">
 
     <LinearLayout
@@ -47,6 +47,8 @@
         android:background="@color/white"
         app:elevation="8dp"
         app:itemIconTint="@null"
+        app:itemTextAppearanceActive="@style/TextAppearance.CliniQ.NavLabel.Active"
+        app:itemTextAppearanceInactive="@style/TextAppearance.CliniQ.NavLabel"
         app:itemTextColor="@color/nav_icon_tint"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_nav_menu" />

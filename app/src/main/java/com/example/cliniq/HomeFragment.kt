@@ -4,7 +4,6 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -20,7 +19,10 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 
 import com.example.cliniq.databinding.FragmentHomeBinding
-import com.google.android.material.card.MaterialCardView
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.TextStyle
+import java.util.Locale
 
 class HomeFragment : Fragment() {
 
@@ -129,48 +131,29 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Queue: Get Queue Number
-        binding.btnBook.text = "Get Queue Number"
+        binding.btnBook.setOnClickListener { openSpecialties(DoctorsActivity.FLOW_QUEUE) }
+        binding.btnFindDoctor.setOnClickListener { openSpecialties(DoctorsActivity.FLOW_APPOINTMENT) }
+        binding.tvUpcomingBook.setOnClickListener { openSpecialties(DoctorsActivity.FLOW_APPOINTMENT) }
+        binding.cardSearch.setOnClickListener { openSpecialties(DoctorsActivity.FLOW_QUEUE) }
+        binding.tvSeeAll.setOnClickListener { openSpecialties(DoctorsActivity.FLOW_QUEUE) }
 
-        binding.btnBook.setOnClickListener {
-            openSpecialties(DoctorsActivity.FLOW_QUEUE)
-        }
-
-        // Appointment: Find a Doctor
-        binding.btnFindDoctor.setOnClickListener {
-            openSpecialties(DoctorsActivity.FLOW_APPOINTMENT)
-        }
-
-        // Search from Home uses Queue Flow.
-        binding.cardSearch.setOnClickListener {
-            openSpecialties(DoctorsActivity.FLOW_QUEUE)
-        }
-
-        // View All specialties from Home uses Queue Flow.
-        binding.tvSeeAll.setOnClickListener {
-            openSpecialties(DoctorsActivity.FLOW_QUEUE)
-        }
-
-        // Staff only: open the QR scanner.
         binding.btnScanQr.setOnClickListener {
             startActivity(Intent(requireContext(), StaffScanActivity::class.java))
         }
-
         binding.btnConsultations.setOnClickListener {
             startActivity(Intent(requireContext(), ConsultationsActivity::class.java))
         }
-
         binding.btnPharmacy.setOnClickListener {
             startActivity(Intent(requireContext(), PharmacyActivity::class.java))
         }
 
-        // View existing queue ticket.
-        binding.btnTicket.setOnClickListener {
-            (requireActivity() as HomeActivity)
-                .showTab(R.id.nav_queue)
-        }
+        binding.cardActive.setOnClickListener { showQueueTab() }
+        binding.cardUpcoming.setOnClickListener { showQueueTab() }
     }
 
+    private fun showQueueTab() {
+        (requireActivity() as HomeActivity).showTab(R.id.nav_queue)
+    }
 
     // =====================================
     // NAVIGATION
@@ -264,105 +247,116 @@ class HomeFragment : Fragment() {
     }
 
 
-    // =====================================
-    // RENDER HOME
-    // =====================================
-
     private fun render() {
-
-        binding.tvGreeting.text = "Welcome,"
+        binding.tvGreeting.text = greeting()
         binding.tvPatientName.text = ClinicRepo.displayName
+        binding.tvAvatar.text = initials(ClinicRepo.displayName)
 
-        binding.tvGreetingSubtitle.text =
-            "Wishing you and your loved ones good health."
-
-        // Queue button label.
-        binding.btnBook.text = "Get Queue Number"
-
-        binding.btnScanQr.isVisible = ClinicRepo.profile.isStaff == true
-        binding.btnConsultations.isVisible = ClinicRepo.profile.isStaff == true
-        binding.btnPharmacy.isVisible = ClinicRepo.profile.isStaff == true
+        binding.layoutStaff.isVisible = ClinicRepo.profile.isStaff == true
 
         val message = ClinicRepo.lastMessage
-
-        binding.cardMessage.isVisible = message != null
+        binding.tvMessage.isVisible = message != null
         binding.tvMessage.text = message.orEmpty()
 
         val appt = ClinicRepo.appointment
+        val today = LocalDate.now().toString()
+        val day = appt?.appointmentDate?.take(10)
+        val bookedLater = appt?.status == "booked" && day != null && day != today
 
-        binding.cardActive.isVisible = true
-
-        if (appt == null) {
-
-            binding.tvQueueStatus.text = "NO ACTIVE QUEUE"
-
-            binding.tvActive.text = "No Active Queue"
-
-            binding.tvQueueDescription.text =
-                "You don't have an active queue number today."
-
-            binding.btnBook.isVisible = true
-            binding.btnTicket.isVisible = false
-
-        } else {
-
-            val inPharmacy = appt.status == "awaiting_medicine"
-
-            binding.tvQueueStatus.text = when (appt.status) {
-                "booked" -> "BOOKED"
-                "waiting" -> "WAITING"
-                "called" -> "YOUR TURN"
-                "awaiting_medicine" ->
-                    if (appt.pharmacyStatus == "ready") "MEDICINE READY" else "WAITING FOR MEDICINE"
-                else -> appt.status.uppercase()
-            }
-
-            binding.tvActive.text = if (inPharmacy) {
-                "Pharmacy Queue ${appt.pharmacyQueueNo.orEmpty()}"
-            } else {
-                "Queue Number ${appt.queueNo}"
-            }
-
-            val doctor = ClinicRepo.doctorFor(appt.doctorId)
-
-            binding.tvQueueDescription.text = buildString {
-
-                if (doctor != null) {
-                    append(doctor.name)
-                    append(" · ")
-                    append(doctor.specialty)
-                    append("\n")
-                }
-
-                if (appt.status == "booked") {
-                    val day = appt.appointmentDate?.take(10)
-                    if (day == java.time.LocalDate.now().toString()) {
-                        append("Your appointment is today. Check in when you arrive.")
-                    } else {
-                        append("Appointment on ${day.orEmpty()}. Check in on the day.")
-                    }
-                } else if (appt.status == "called") {
-                    append("It's your turn! Please head to the room.")
-                } else if (!inPharmacy) {
-                    append("${ClinicRepo.peopleAhead} people ahead of you.")
-                } else {
-                    append(pharmacyHint(appt))
-                }
-            }
-
-            binding.btnBook.isVisible = false
-            binding.btnTicket.isVisible = true
-
-            binding.btnTicket.text = if (inPharmacy) {
-                "View Pharmacy Queue"
-            } else {
-                "View Queue Ticket"
-            }
-        }
-
+        renderActive(appt?.takeUnless { bookedLater })
+        renderUpcoming(appt?.takeIf { it.status == "booked" })
         renderSpecialties()
     }
 
+    private fun renderActive(appt: Appointment?) {
+        binding.cardActive.isVisible = appt != null
+        if (appt == null) return
+
+        val doctor = ClinicRepo.doctorFor(appt.doctorId)
+        val room = doctor?.room?.takeIf { it.isNotBlank() }
+        val doctorLine = listOfNotNull(doctor?.name, room).joinToString(" · ")
+
+        binding.tvActiveLabel.text = "Your number"
+        binding.tvActive.text = appt.queueNo
+        binding.layoutActiveSide.isVisible = false
+        binding.btnTicket.text = "View ticket"
+        binding.tvQueueDescription.text = doctorLine
+
+        when (appt.status) {
+            "booked" -> {
+                binding.tvQueueStatus.text = "Today's appointment"
+                setActivePill("Check in", R.drawable.bg_pill_amber, "#8A4B0A")
+                binding.tvQueueDescription.text = "Check in when you arrive at the clinic."
+            }
+            "called" -> {
+                binding.tvQueueStatus.text = "Today's queue"
+                setActivePill("Your turn", R.drawable.bg_pill_amber, "#8A4B0A")
+                binding.tvQueueDescription.text =
+                    if (room != null) "Please go to $room now." else "Please go to the doctor's room now."
+            }
+            "awaiting_medicine" -> {
+                val ready = appt.pharmacyStatus == "ready"
+                binding.tvQueueStatus.text = "Pharmacy"
+                binding.tvActiveLabel.text = "Pharmacy number"
+                binding.tvActive.text = appt.pharmacyQueueNo ?: "–"
+                if (ready) setActivePill("Medicine ready", R.drawable.bg_pill_amber, "#8A4B0A")
+                else setActivePill("Preparing", R.drawable.bg_pill_teal, "#0A5560")
+                binding.tvQueueDescription.text = pharmacyHint(appt)
+                binding.btnTicket.text = "Details"
+            }
+            "done", "completed" -> {
+                binding.tvQueueStatus.text = "Today's visit"
+                setActivePill("Completed", R.drawable.bg_pill_green, "#1E6B3A")
+            }
+            else -> {
+                val ahead = ClinicRepo.peopleAhead
+                binding.tvQueueStatus.text = "Today's queue"
+                setActivePill(
+                    if (ahead == 0) "You're next" else "$ahead ahead of you",
+                    R.drawable.bg_pill_amber,
+                    "#8A4B0A"
+                )
+                binding.layoutActiveSide.isVisible = true
+                binding.tvActiveSideLabel.text = "Ahead of you"
+                binding.tvActiveSide.text = ahead.toString()
+            }
+        }
+    }
+
+    private fun setActivePill(text: String, background: Int, color: String) {
+        binding.tvActivePill.text = text
+        binding.tvActivePill.setBackgroundResource(background)
+        binding.tvActivePill.setTextColor(Color.parseColor(color))
+    }
+
+    private fun renderUpcoming(appt: Appointment?) {
+        val date = appt?.appointmentDate
+            ?.let { runCatching { LocalDate.parse(it.take(10)) }.getOrNull() }
+        binding.cardUpcoming.isVisible = appt != null
+        binding.layoutUpcomingEmpty.isVisible = appt == null
+        if (appt == null) return
+
+        val doctor = ClinicRepo.doctorFor(appt.doctorId)
+        binding.tvUpcomingDay.text = date?.dayOfWeek?.getDisplayName(TextStyle.SHORT, Locale.ENGLISH).orEmpty()
+        binding.tvUpcomingDate.text = date?.dayOfMonth?.toString() ?: "–"
+        binding.tvUpcomingDoctor.text = doctor?.name ?: "Appointment"
+        binding.tvUpcomingInfo.text = listOfNotNull(
+            doctor?.specialty?.takeIf { it.isNotBlank() },
+            appt.queueNo
+        ).joinToString(" · ")
+    }
+
+    private fun greeting(): String = when (LocalTime.now().hour) {
+        in 4..10 -> "Good morning,"
+        in 11..14 -> "Good afternoon,"
+        in 15..18 -> "Good evening,"
+        else -> "Hello,"
+    }
+
+    private fun initials(name: String): String =
+        name.split(" ").filter { it.isNotBlank() }.take(2)
+            .joinToString("") { it.first().uppercase() }
+            .ifEmpty { "?" }
 
     // =====================================
     // MATCH SPECIALTY
@@ -387,195 +381,73 @@ class HomeFragment : Fragment() {
     }
 
 
-    // =====================================
-    // RENDER SPECIALTY CARDS
-    // =====================================
-
     private fun renderSpecialties() {
-
         val container = binding.layoutSpecialties
-
         container.removeAllViews()
-
         binding.tvSpecialtyEmpty.isVisible = false
 
         val density = resources.displayMetrics.density
-
-        fun dp(value: Int): Int {
-            return (value * density).toInt()
-        }
+        fun dp(value: Int): Int = (value * density).toInt()
 
         specialtyCatalog.forEach { option ->
+            val matchingDoctors = ClinicRepo.doctors.filter { matchesSpecialty(it.specialty, option) }
+            val actualSpecialty = matchingDoctors.firstOrNull()?.specialty?.trim()
 
-            val matchingDoctors = ClinicRepo.doctors.filter {
-                matchesSpecialty(it.specialty, option)
-            }
-
-            val actualSpecialty = matchingDoctors
-                .firstOrNull()
-                ?.specialty
-                ?.trim()
-
-            val availableDoctors = if (actualSpecialty != null) {
-                matchingDoctors.filter {
-                    it.specialty.trim().equals(
-                        actualSpecialty,
-                        ignoreCase = true
-                    )
+            val tile = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(dp(76), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    marginEnd = dp(10)
+                    topMargin = dp(10)
                 }
-            } else {
-                emptyList()
-            }
-
-            // CARD
-            val card = MaterialCardView(requireContext()).apply {
-
-                layoutParams = LinearLayout.LayoutParams(
-                    dp(150),
-                    dp(154)
-                ).apply {
-                    marginEnd = dp(12)
-                }
-
-                radius = dp(15).toFloat()
-
-                setCardBackgroundColor(Color.WHITE)
-
-                setStrokeColor(
-                    ColorStateList.valueOf(
-                        Color.parseColor("#E0E7EF")
-                    )
-                )
-
-                strokeWidth = dp(1)
-                cardElevation = dp(1).toFloat()
-
                 isClickable = true
                 isFocusable = true
+                alpha = if (actualSpecialty != null) 1f else 0.5f
             }
 
-            val content = LinearLayout(requireContext()).apply {
-
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-
-                setPadding(
-                    dp(8),
-                    dp(12),
-                    dp(8),
-                    dp(10)
-                )
-            }
-
-            // SPECIALTY VECTOR ICON
             val icon = AppCompatImageView(requireContext()).apply {
-
                 setImageResource(option.iconRes)
-
-                imageTintList = ColorStateList.valueOf(
-                    Color.parseColor("#006493")
-                )
-
-                scaleType = ImageView.ScaleType.FIT_CENTER
-
-                setPadding(
-                    dp(12),
-                    dp(12),
-                    dp(12),
-                    dp(12)
-                )
-
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(Color.parseColor("#E5F1FC"))
-                }
+                imageTintList = ColorStateList.valueOf(requireContext().getColor(R.color.teal))
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                setPadding(dp(18), dp(18), dp(18), dp(18))
+                setBackgroundResource(R.drawable.bg_card)
+                contentDescription = option.name
             }
+            tile.addView(icon, LinearLayout.LayoutParams(dp(76), dp(60)))
 
-            content.addView(
-                icon,
-                LinearLayout.LayoutParams(
-                    dp(50),
-                    dp(50)
-                )
+            val title = TextView(requireContext()).apply {
+                text = shortName(option.name)
+                textSize = 12f
+                gravity = Gravity.CENTER
+                maxLines = 1
+                setTextColor(requireContext().getColor(R.color.ink_label))
+                setTypeface(typeface, Typeface.BOLD)
+            }
+            tile.addView(
+                title,
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                    .apply { topMargin = dp(6) }
             )
 
-            // SPECIALTY NAME
-            val title = TextView(requireContext()).apply {
-
-                text = option.name
-                textSize = 11f
-
-                gravity = Gravity.CENTER
-
-                setTextColor(
-                    Color.parseColor("#17243A")
-                )
-
-                typeface = Typeface.create(
-                    "sans-serif-medium",
-                    Typeface.NORMAL
-                )
-
-                maxLines = 2
-
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    topMargin = dp(8)
-                }
-            }
-
-            content.addView(title)
-
-            // DOCTOR COUNT
-            val count = TextView(requireContext()).apply {
-
-                text = when (availableDoctors.size) {
-                    0 -> "Coming Soon"
-                    1 -> "1 Doctor"
-                    else -> "${availableDoctors.size} Doctors"
-                }
-
-                textSize = 10f
-
-                gravity = Gravity.CENTER
-
-                setTextColor(
-                    Color.parseColor("#006493")
-                )
-
-                setTypeface(null, Typeface.BOLD)
-
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    topMargin = dp(4)
-                }
-            }
-
-            content.addView(count)
-
-            card.addView(content)
-
-            card.setOnClickListener {
-
+            tile.setOnClickListener {
                 if (actualSpecialty != null) {
-                    openDoctors(
-                        actualSpecialty,
-                        DoctorsActivity.FLOW_QUEUE
-                    )
+                    openDoctors(actualSpecialty, DoctorsActivity.FLOW_QUEUE)
                 } else {
-                    Toast.makeText(
-                        requireContext(),
-                        "No doctors are available in this specialty yet.",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(requireContext(), "No doctors are available in this specialty yet.", Toast.LENGTH_SHORT).show()
                 }
             }
 
-            container.addView(card)
+            container.addView(tile)
         }
+    }
+
+    private fun shortName(name: String): String = when (name) {
+        "General Practice" -> "General"
+        "Internal Medicine" -> "Internal"
+        "Obstetrics & Gynecology" -> "OB-GYN"
+        "Ophthalmology" -> "Eye"
+        "ENT (Ear, Nose & Throat)" -> "ENT"
+        "Dermatology" -> "Skin"
+        else -> name
     }
 }

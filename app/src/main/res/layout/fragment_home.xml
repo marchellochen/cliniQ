@@ -1,116 +1,140 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/mint"
-    android:fillViewport="true"
+    android:background="@color/ground"
     android:clipToPadding="false"
+    android:fillViewport="true"
     android:overScrollMode="never">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="18dp"
+        android:paddingStart="20dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="20dp"
         android:paddingBottom="24dp">
 
-        <!-- GREETING -->
-        <TextView
-            android:id="@+id/tvGreeting"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Welcome,"
-            android:textColor="@color/dark_navy"
-            android:textSize="23sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvPatientName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/dark_navy"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvGreetingSubtitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Wishing you and your loved ones good health."
-            android:textColor="@color/gray"
-            android:textSize="12sp" />
-
-
-        <!-- SEARCH -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardSearch"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="18dp"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="13dp"
-            app:cardElevation="1dp"
-            app:strokeColor="#E0E7EF"
-            app:strokeWidth="1dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/tvGreeting"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="⌕"
-                    android:textColor="@color/teal"
-                    android:textSize="25sp" />
+                    android:text="Good morning,"
+                    android:textColor="@color/muted"
+                    android:textSize="14sp" />
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:id="@+id/tvPatientName"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="10dp"
-                    android:text="Search doctors, specialties, or services..."
-                    android:textColor="@color/gray"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="⚕"
-                    android:textColor="@color/teal"
-                    android:textSize="20sp" />
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:letterSpacing="-0.02"
+                    android:maxLines="1"
+                    android:textColor="@color/ink"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
 
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
+            <TextView
+                android:id="@+id/tvAvatar"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/bg_avatar"
+                android:gravity="center"
+                android:textColor="@color/teal_dark"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
-        <!-- ACTIVE QUEUE CARD -->
-        <com.google.android.material.card.MaterialCardView
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/cardSearch"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_search_line" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="Search doctors or specialties"
+                android:textColor="@color/hint"
+                android:textSize="15sp" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_info_box"
+            android:lineSpacingMultiplier="1.15"
+            android:padding="14dp"
+            android:textColor="@color/teal_dark"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <FrameLayout
             android:id="@+id/cardActive"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="15dp"
-            app:cardElevation="1dp"
-            app:strokeColor="#E0E7EF"
-            app:strokeWidth="1dp">
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_queue_hero"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="190dp"
+                android:layout_height="190dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="-40dp"
+                android:layout_marginEnd="-56dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/bg_hero_motif" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingStart="18dp"
+                android:paddingTop="18dp"
+                android:paddingEnd="18dp"
+                android:paddingBottom="16dp">
 
-                <!-- QUEUE HEADER -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -118,123 +142,272 @@
                     android:orientation="horizontal">
 
                     <TextView
+                        android:id="@+id/tvQueueStatus"
+                        style="@style/CliniqEyebrow"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="TODAY'S QUEUE"
-                        android:textColor="@color/teal_dark"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
+                        android:text="Today's queue"
+                        android:textColor="@color/teal_on_dark" />
 
                     <TextView
-                        android:id="@+id/tvQueueStatus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="NO ACTIVE QUEUE"
-                        android:textColor="@color/teal_dark"
-                        android:textSize="9sp"
-                        android:textStyle="bold" />
+                        android:id="@+id/tvActivePill"
+                        style="@style/CliniqPill"
+                        android:background="@drawable/bg_pill_amber"
+                        android:textColor="#8A4B0A" />
 
                 </LinearLayout>
 
-                <!-- QUEUE TITLE -->
-                <TextView
-                    android:id="@+id/tvActive"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="No Active Queue"
-                    android:textColor="@color/dark_navy"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:layout_marginTop="10dp"
+                    android:gravity="bottom"
+                    android:orientation="horizontal">
 
-                <!-- QUEUE DESCRIPTION -->
-                <TextView
-                    android:id="@+id/tvQueueDescription"
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tvActiveLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Your number"
+                            android:textColor="@color/teal_on_dark"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/tvActive"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
+                            android:includeFontPadding="false"
+                            android:letterSpacing="-0.02"
+                            android:textColor="@color/white"
+                            android:textSize="48sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/layoutActiveSide"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:orientation="vertical"
+                        android:paddingBottom="4dp">
+
+                        <TextView
+                            android:id="@+id/tvActiveSideLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Ahead of you"
+                            android:textColor="@color/teal_on_dark"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/tvActiveSide"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFeatureSettings="tnum"
+                            android:textColor="@color/white"
+                            android:textSize="22sp"
+                            android:textStyle="bold" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="16dp"
+                    android:background="#2EFFFFFF" />
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:text="You don't have an active queue number today."
-                    android:textColor="@color/gray"
-                    android:textSize="12sp"
-                    android:lineSpacingExtra="3dp" />
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                <!-- GET QUEUE NUMBER -->
-                <Button
-                    android:id="@+id/btnBook"
-                    style="@style/BigButton"
-                    android:layout_marginTop="16dp"
-                    android:backgroundTint="@color/teal"
-                    android:text="Get Queue Number"
-                    android:textAllCaps="false" />
+                    <TextView
+                        android:id="@+id/tvQueueDescription"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textColor="@color/white"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
 
-                <!-- VIEW QUEUE -->
-                <Button
-                    android:id="@+id/btnTicket"
-                    style="@style/BigButton"
-                    android:layout_marginTop="16dp"
-                    android:backgroundTint="@color/teal"
-                    android:text="View Queue"
-                    android:visibility="gone"
-                    android:textAllCaps="false" />
+                    <TextView
+                        android:id="@+id/btnTicket"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:drawablePadding="2dp"
+                        android:gravity="center_vertical"
+                        android:text="View ticket"
+                        android:textColor="@color/white"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        app:drawableEndCompat="@drawable/ic_chevron_right_white" />
+
+                </LinearLayout>
 
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
+        </FrameLayout>
 
-        <!-- STAFF ONLY: SCAN PATIENT QR -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnScanQr"
-            style="@style/BigButtonOutlined"
-            android:layout_marginTop="12dp"
-            android:text="Scan QR"
-            android:textAllCaps="false"
-            android:visibility="gone"
-            app:icon="@drawable/ic_qr_code" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnConsultations"
-            style="@style/BigButtonOutlined"
-            android:layout_marginTop="8dp"
-            android:text="Consultations"
-            android:textAllCaps="false"
-            android:visibility="gone"
-            app:icon="@drawable/ic_work" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnPharmacy"
-            style="@style/BigButtonOutlined"
-            android:layout_marginTop="8dp"
-            android:text="Pharmacy Queue"
-            android:textAllCaps="false"
-            android:visibility="gone"
-            app:icon="@drawable/ic_check_circle" />
-
-
-        <!-- MESSAGE -->
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardMessage"
+        <LinearLayout
+            android:id="@+id/layoutStaff"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:visibility="gone"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="0dp">
+            android:layout_marginTop="18dp"
+            android:orientation="vertical"
+            android:visibility="gone">
 
             <TextView
-                android:id="@+id/tvMessage"
+                style="@style/CliniqEyebrow"
+                android:text="Staff tools" />
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="14dp"
-                android:textColor="@color/teal_dark"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
 
-        </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnScanQr"
+                    style="@style/CliniqSecondaryButton"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="Scan QR"
+                    android:textSize="13sp" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnConsultations"
+                    style="@style/CliniqSecondaryButton"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="Consults"
+                    android:textSize="13sp" />
 
-        <!-- SPECIALTIES HEADER -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPharmacy"
+                    style="@style/CliniqSecondaryButton"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="Pharmacy"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/btnBook"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_icon_teal"
+                    android:importantForAccessibility="no"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_queue_lines" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Queue now"
+                    android:textColor="@color/ink"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Walk in today"
+                    android:textColor="@color/muted"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnFindDoctor"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_icon_blue"
+                    android:importantForAccessibility="no"
+                    android:padding="9dp"
+                    android:src="@drawable/ic_calendar_line" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Book a visit"
+                    android:textColor="@color/ink"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Choose a date"
+                    android:textColor="@color/muted"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -243,46 +416,31 @@
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="Medical Specialties"
-                android:textColor="@color/dark_navy"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                style="@style/CliniqSectionTitle"
+                android:text="Specialties" />
 
             <TextView
                 android:id="@+id/tvSeeAll"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:padding="6dp"
-                android:text="View All"
+                android:minHeight="40dp"
+                android:gravity="center_vertical"
+                android:text="See all"
                 android:textColor="@color/teal"
-                android:textSize="11sp"
-                android:fontFamily="sans-serif-medium"
-                android:clickable="true"
-                android:focusable="true" />
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
 
-
-        <!-- SPECIALTY DESCRIPTION -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="Explore available medical specialties and doctors."
-            android:textColor="@color/gray"
-            android:textSize="11sp" />
-
-
-        <!-- SPECIALTY LIST -->
         <HorizontalScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginStart="-20dp"
+            android:layout_marginEnd="-20dp"
             android:clipToPadding="false"
             android:overScrollMode="never"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
             android:scrollbars="none">
 
             <LinearLayout
@@ -293,88 +451,133 @@
 
         </HorizontalScrollView>
 
-
-        <!-- EMPTY SPECIALTY -->
         <TextView
             android:id="@+id/tvSpecialtyEmpty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="12dp"
-            android:text="No medical specialties available yet."
-            android:textColor="@color/gray"
-            android:textSize="12sp"
+            android:text="No specialties available yet."
+            android:textColor="@color/muted"
+            android:textSize="14sp"
             android:visibility="gone" />
 
-
-        <!-- UPCOMING APPOINTMENTS -->
         <TextView
+            style="@style/CliniqSectionTitle"
+            android:layout_width="match_parent"
+            android:layout_marginTop="24dp"
+            android:layout_weight="0"
+            android:text="Upcoming" />
+
+        <LinearLayout
+            android:id="@+id/cardUpcoming"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="25dp"
-            android:text="Upcoming Appointments"
-            android:textColor="@color/dark_navy"
-            android:textSize="17sp"
-            android:textStyle="bold" />
-
-
-        <!-- EMPTY APPOINTMENT CARD -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardBackgroundColor="@color/white"
-            app:cardCornerRadius="15dp"
-            app:cardElevation="1dp"
-            app:strokeColor="#E0E7EF"
-            app:strokeWidth="1dp">
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="12dp"
+            android:visibility="gone">
 
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_width="52dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_icon_blue"
                 android:gravity="center"
-                android:orientation="vertical"
-                android:padding="22dp">
-
-                <androidx.appcompat.widget.AppCompatImageView
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    app:srcCompat="@drawable/ic_nav_appointment"
-                    android:contentDescription="Appointment"
-                    app:tint="@color/teal" />
+                android:orientation="vertical">
 
                 <TextView
-                    android:layout_width="match_parent"
+                    android:id="@+id/tvUpcomingDay"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center"
-                    android:text="No Upcoming Appointments"
-                    android:textColor="@color/dark_navy"
-                    android:textSize="13sp"
+                    android:textAllCaps="true"
+                    android:textColor="#1F5F99"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:gravity="center"
-                    android:text="Your scheduled consultations will appear here once booked."
-                    android:textColor="@color/gray"
-                    android:textSize="11sp"
-                    android:lineSpacingExtra="3dp" />
-
-                <!-- FIND A DOCTOR -->
-                <Button
-                    android:id="@+id/btnFindDoctor"
-                    style="@style/BigButton"
+                    android:id="@+id/tvUpcomingDate"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:layout_marginTop="16dp"
-                    android:backgroundTint="@color/teal"
-                    android:text="Find a Doctor"
-                    android:textAllCaps="false" />
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
+                    android:textColor="#1F5F99"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
 
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvUpcomingDoctor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/ink"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvUpcomingInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/muted"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
+            <TextView
+                style="@style/CliniqPill"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_pill_blue"
+                android:text="Booked"
+                android:textColor="#1F5F99" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutUpcomingEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="No upcoming appointments."
+                android:textColor="@color/muted"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvUpcomingBook"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="40dp"
+                android:gravity="center_vertical"
+                android:text="Book a visit"
+                android:textColor="@color/teal"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+        </LinearLayout>
 
     </LinearLayout>
+
 </androidx.core.widget.NestedScrollView>
