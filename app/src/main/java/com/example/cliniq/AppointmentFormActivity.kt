@@ -16,6 +16,8 @@ import com.example.cliniq.databinding.ActivityAppointmentFormBinding
 import com.google.android.material.card.MaterialCardView
 
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.LocalTime
 import java.util.Calendar
 import java.util.Locale
 
@@ -27,10 +29,11 @@ class AppointmentFormActivity : BaseActivity() {
 
 
     private data class ConsultationSessionOption(
-        val code: String,
+        val scheduleId: Int,
         val name: String,
         val timeRange: String,
-        val available: Boolean
+        val available: Boolean,
+        val slotsLeft: Int?
     )
 
     private data class AppointmentDateOption(
@@ -49,7 +52,7 @@ class AppointmentFormActivity : BaseActivity() {
 
     private var selectedPaymentMethod = "BPJS"
 
-    private var pendingBookingRequest: AppointmentBookingRequest? = null
+    private var isSubmitting = false
 
 
 
@@ -79,9 +82,7 @@ class AppointmentFormActivity : BaseActivity() {
         setupSymptomsCounter()
         setupConfirmButton()
 
-        // Temporary schedule preview.
-        // Later, load dates and sessions from Supabase for this doctor.
-        loadSchedulePreview()
+        loadSchedules()
 
         // Default payment.
         selectPaymentMethod("BPJS")
@@ -108,70 +109,71 @@ class AppointmentFormActivity : BaseActivity() {
 
 
 
-    private fun loadSchedulePreview() {
+    private fun loadSchedules() {
 
+        val doctor = selectedDoctor ?: return
 
-        val morning = ConsultationSessionOption(
-            code = "MORNING",
-            name = "Morning",
-            timeRange = "09:00 - 11:00",
-            available = true
-        )
+        binding.btnConfirmAppointment.isEnabled = false
+        binding.tvScheduleMonth.text = "Loading schedule..."
 
-        val afternoon = ConsultationSessionOption(
-            code = "AFTERNOON",
-            name = "Afternoon",
-            timeRange = "13:00 - 15:00",
-            available = true
-        )
+        launchSafely(
+            onDone = { binding.btnConfirmAppointment.isEnabled = true },
+            onError = {
+                binding.tvScheduleMonth.text = "Could not load schedule"
+                showMessage(it.message ?: "Could not load the doctor's schedule.")
+            }
+        ) {
+            val today = LocalDate.now()
+            val lastDay = today.plusDays(DAYS_AHEAD.toLong() - 1)
 
-        val evening = ConsultationSessionOption(
-            code = "EVENING",
-            name = "Evening",
-            timeRange = "16:00 - 18:00",
-            available = true
-        )
+            val schedules = DoctorProfileRepository().getSchedules(doctor.id)
 
-        // Different dates can have different sessions.
-        val sessionTemplates = listOf(
-            listOf(morning, afternoon, evening),
-            listOf(morning, evening),
-            listOf(afternoon, evening)
-        )
+            val taken = ClinicRepo
+                .loadAvailability(doctor.id, today.toString(), lastDay.toString())
+                .associate { (it.scheduleId to it.appointmentDate.take(10)) to it.booked }
 
-        val today = Calendar.getInstance()
+            val now = LocalTime.now()
 
-        // Display only three date options.
-        availableDates = (0..2).map { offset ->
+            availableDates = (0 until DAYS_AHEAD).mapNotNull { offset ->
 
-            val calendar = Calendar.getInstance().apply {
-                timeInMillis = today.timeInMillis
+                val day = today.plusDays(offset.toLong())
 
-                set(Calendar.HOUR_OF_DAY, 12)
-                set(Calendar.MINUTE, 0)
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
+                val sessions = schedules
+                    .filter { it.dayOfWeek == day.dayOfWeek.value }
+                    .map { schedule ->
+                        val used = taken[schedule.scheduleId to day.toString()] ?: 0
+                        val left = schedule.quota?.let { (it - used).coerceAtLeast(0) }
+                        val ended = offset == 0 &&
+                            runCatching { LocalTime.parse(schedule.endTime) }.getOrNull()
+                                ?.isBefore(now) == true
 
-                add(Calendar.DAY_OF_MONTH, offset)
+                        ConsultationSessionOption(
+                            scheduleId = schedule.scheduleId,
+                            name = schedule.session.replaceFirstChar { it.uppercase() },
+                            timeRange = "${schedule.startTime.take(5)} - ${schedule.endTime.take(5)}",
+                            available = !ended && (left == null || left > 0),
+                            slotsLeft = left
+                        )
+                    }
+
+                if (sessions.isEmpty()) return@mapNotNull null
+
+                AppointmentDateOption(
+                    date = Calendar.getInstance().apply {
+                        clear()
+                        set(day.year, day.monthValue - 1, day.dayOfMonth, 12, 0)
+                    },
+                    available = sessions.any { it.available },
+                    sessions = sessions
+                )
             }
 
-            AppointmentDateOption(
-                date = calendar,
-                available = true,
-                sessions = sessionTemplates[offset]
-            )
-        }
+            selectedDate = availableDates.firstOrNull { it.available }
+            selectedSession = selectedDate?.sessions?.firstOrNull { it.available }
 
-        selectedDate = availableDates.firstOrNull {
-            it.available
+            renderDateOptions()
+            renderSessionOptions()
         }
-
-        selectedSession = selectedDate?.sessions?.firstOrNull {
-            it.available
-        }
-
-        renderDateOptions()
-        renderSessionOptions()
     }
 
 
@@ -226,13 +228,11 @@ class AppointmentFormActivity : BaseActivity() {
             }
 
 
-            // Equal-width date card.
             val card = MaterialCardView(this).apply {
 
                 layoutParams = LinearLayout.LayoutParams(
-                    0,
-                    dp(94),
-                    1f
+                    dp(72),
+                    dp(94)
                 ).apply {
                     marginStart = dp(4)
                     marginEnd = dp(4)
@@ -372,11 +372,9 @@ class AppointmentFormActivity : BaseActivity() {
             return
         }
 
-        val availableSessions = date.sessions.filter {
-            it.available
-        }
+        val availableSessions = date.sessions
 
-        if (availableSessions.isEmpty()) {
+        if (availableSessions.none { it.available }) {
 
             selectedSession = null
 
@@ -399,7 +397,7 @@ class AppointmentFormActivity : BaseActivity() {
 
                 layoutParams = LinearLayout.LayoutParams(
                     0,
-                    dp(68),
+                    dp(78),
                     1f
                 ).apply {
                     marginStart = dp(4)
@@ -427,8 +425,9 @@ class AppointmentFormActivity : BaseActivity() {
 
                 strokeWidth = dp(1)
 
-                isClickable = true
-                isFocusable = true
+                isClickable = session.available
+                isFocusable = session.available
+                alpha = if (session.available) 1f else 0.45f
             }
 
 
@@ -466,7 +465,13 @@ class AppointmentFormActivity : BaseActivity() {
 
             val time = TextView(this).apply {
 
-                text = session.timeRange
+                text = buildString {
+                    append(session.timeRange)
+                    when {
+                        !session.available -> append("\nFull / closed")
+                        session.slotsLeft != null -> append("\n${session.slotsLeft} slots left")
+                    }
+                }
                 textSize = 9f
                 gravity = Gravity.CENTER
 
@@ -487,6 +492,8 @@ class AppointmentFormActivity : BaseActivity() {
 
 
             card.setOnClickListener {
+
+                if (!session.available) return@setOnClickListener
 
                 selectedSession = session
 
@@ -734,57 +741,34 @@ class AppointmentFormActivity : BaseActivity() {
             binding.etSymptoms.text.toString().trim()
 
 
-        // Format date for future database use.
-        val databaseDate = SimpleDateFormat(
-            "yyyy-MM-dd",
-            Locale.US
-        ).format(date.date.time)
+        if (isSubmitting) return
 
-
-        // Prepare request object from Data.kt.
-        pendingBookingRequest = AppointmentBookingRequest(
-
-            doctorId = doctor.id,
-
-            appointmentDate = databaseDate,
-
-            session = session.code,
-
+        val request = AppointmentBookingRequest(
+            scheduleId = session.scheduleId,
+            appointmentDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(date.date.time),
             paymentMethod = selectedPaymentMethod,
-
-            bpjsNumber = if (selectedPaymentMethod == "BPJS") {
-                bpjsNumber
-            } else {
-                null
-            },
-
-            insuranceProvider = if (
-                selectedPaymentMethod == "PRIVATE_INSURANCE"
-            ) {
-                insuranceProvider
-            } else {
-                null
-            },
-
-            insuranceNumber = if (
-                selectedPaymentMethod == "PRIVATE_INSURANCE"
-            ) {
-                insuranceNumber
-            } else {
-                null
-            },
-
+            bpjsNumber = bpjsNumber.takeIf { selectedPaymentMethod == "BPJS" },
+            insuranceProvider = insuranceProvider.takeIf { selectedPaymentMethod == "PRIVATE_INSURANCE" },
+            insuranceNumber = insuranceNumber.takeIf { selectedPaymentMethod == "PRIVATE_INSURANCE" },
             symptoms = symptoms
         )
 
+        isSubmitting = true
+        binding.btnConfirmAppointment.isEnabled = false
+        binding.btnConfirmAppointment.text = "Booking..."
 
-        // TODO:
-        // Send pendingBookingRequest to Supabase
-        // after the backend endpoint and schedule schema are confirmed.
+        launchSafely(
+            onDone = {
+                isSubmitting = false
+                binding.btnConfirmAppointment.isEnabled = true
+                binding.btnConfirmAppointment.text = "Confirm Booking"
+            }
+        ) {
+            ClinicRepo.bookScheduled(request)
 
-        showMessage(
-            "Booking details are ready. Database integration is not connected yet."
-        )
+            showMessage("Appointment booked! Your ticket is in the Queue tab.")
+            goHome(R.id.nav_queue)
+        }
     }
 
 
@@ -806,5 +790,7 @@ class AppointmentFormActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_DOCTOR_ID = "doctorId"
+
+        private const val DAYS_AHEAD = 14
     }
 }

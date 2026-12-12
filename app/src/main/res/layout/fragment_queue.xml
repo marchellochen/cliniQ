@@ -189,6 +189,13 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <Button
+                    android:id="@+id/btnCheckIn"
+                    style="@style/BigButton"
+                    android:layout_marginTop="24dp"
+                    android:text="I'm at the clinic — Check in"
+                    android:visibility="gone" />
+
+                <Button
                     android:id="@+id/btnCancel"
                     style="@style/BigButtonDanger"
                     android:layout_marginTop="24dp"

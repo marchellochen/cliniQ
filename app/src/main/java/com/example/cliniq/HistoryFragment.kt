@@ -139,6 +139,7 @@ class HistoryAdapter(
 
         // Status label and its color
         val (label, color) = when (appt.status) {
+            "booked" -> "Booked" to R.color.status_pharmacy
             "waiting" -> "Waiting" to R.color.status_waiting
             "called" -> "Your turn" to R.color.status_waiting
             "awaiting_medicine" -> "Awaiting medicine" to R.color.status_pharmacy

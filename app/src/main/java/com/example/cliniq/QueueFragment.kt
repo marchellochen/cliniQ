@@ -78,7 +78,10 @@ class QueueFragment : Fragment() {
 
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Cancel appointment?")
-                .setMessage("You'll lose your place in the queue (${appt.queueNo}).")
+                .setMessage(
+                    if (appt.status == "booked") "Your booking (${appt.queueNo}) will be released."
+                    else "You'll lose your place in the queue (${appt.queueNo})."
+                )
                 .setNegativeButton("Keep it", null)
                 .setPositiveButton("Cancel appointment") { _, _ ->
                     binding.btnCancel.isEnabled = false
@@ -89,6 +92,15 @@ class QueueFragment : Fragment() {
                     }
                 }
                 .show()
+        }
+
+        binding.btnCheckIn.setOnClickListener {
+            binding.btnCheckIn.isEnabled = false
+            launchSafely(onDone = { binding.btnCheckIn.isEnabled = true }) {
+                ClinicRepo.checkIn()
+                viewModel.refresh()
+                toast("Checked in. You're in the queue!")
+            }
         }
 
         binding.btnDone.setOnClickListener {
@@ -136,7 +148,8 @@ class QueueFragment : Fragment() {
         binding.tvEmpty.isVisible = appt == null
         binding.layoutPharmacy.isVisible = status == "awaiting_medicine"
         binding.layoutTicket.isVisible =
-            status == "waiting" || status == "called" || status == "done" || status == "completed"
+            status == "booked" || status == "waiting" || status == "called" ||
+                status == "done" || status == "completed"
 
         val prescription = data.prescription
         binding.prescriptionCard.root.isVisible = prescription != null
@@ -165,6 +178,12 @@ class QueueFragment : Fragment() {
                 badge.text = "It's your turn!"
                 badge.setBackgroundResource(R.drawable.bg_badge_primary)
                 badge.setTextColor(requireContext().getColor(R.color.white))
+            }
+
+            "booked" -> {
+                badge.text = "Booked"
+                badge.setBackgroundResource(R.drawable.bg_session_chip)
+                badge.setTextColor(requireContext().getColor(R.color.status_pharmacy))
             }
 
             "done", "completed" -> {
@@ -208,8 +227,10 @@ class QueueFragment : Fragment() {
         binding.tvServingNo.text = serving?.queueNo ?: "–"
         binding.tvWaitingCount.text = (serving?.waitingCount ?: 0).toString()
 
-        // Only a still-waiting ticket can be cancelled
-        binding.btnCancel.isVisible = status == "waiting"
+        val isToday = appt.appointmentDate?.take(10) == LocalDate.now().toString()
+        binding.btnCheckIn.isVisible = status == "booked" && isToday
+
+        binding.btnCancel.isVisible = status == "waiting" || status == "booked"
     }
 
     private fun toast(msg: String) =

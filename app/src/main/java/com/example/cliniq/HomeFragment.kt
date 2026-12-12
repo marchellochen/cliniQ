@@ -309,6 +309,7 @@ class HomeFragment : Fragment() {
             val inPharmacy = appt.status == "awaiting_medicine"
 
             binding.tvQueueStatus.text = when (appt.status) {
+                "booked" -> "BOOKED"
                 "waiting" -> "WAITING"
                 "called" -> "YOUR TURN"
                 "awaiting_medicine" ->
@@ -333,7 +334,14 @@ class HomeFragment : Fragment() {
                     append("\n")
                 }
 
-                if (appt.status == "called") {
+                if (appt.status == "booked") {
+                    val day = appt.appointmentDate?.take(10)
+                    if (day == java.time.LocalDate.now().toString()) {
+                        append("Your appointment is today. Check in when you arrive.")
+                    } else {
+                        append("Appointment on ${day.orEmpty()}. Check in on the day.")
+                    }
+                } else if (appt.status == "called") {
                     append("It's your turn! Please head to the room.")
                 } else if (!inPharmacy) {
                     append("${ClinicRepo.peopleAhead} people ahead of you.")

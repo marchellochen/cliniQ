@@ -169,34 +169,21 @@ data class ScanResult(
 )
 
 
-// ---------------------------------------------------------------------------
-// Appointment Booking Request
-// Additional model for the new scheduled Appointment Booking feature.
-// ---------------------------------------------------------------------------
+data class AppointmentBookingRequest(
+    val scheduleId: Int,
+    val appointmentDate: String,
+    val paymentMethod: String,
+    val bpjsNumber: String? = null,
+    val insuranceProvider: String? = null,
+    val insuranceNumber: String? = null,
+    val symptoms: String,
+)
 
 @Serializable
-data class AppointmentBookingRequest(
-    @SerialName("doctor_id")
-    val doctorId: Int,
-
-    @SerialName("appointment_date")
-    val appointmentDate: String,
-
-    val session: String,
-
-    @SerialName("payment_method")
-    val paymentMethod: String,
-
-    @SerialName("bpjs_number")
-    val bpjsNumber: String? = null,
-
-    @SerialName("insurance_provider")
-    val insuranceProvider: String? = null,
-
-    @SerialName("insurance_number")
-    val insuranceNumber: String? = null,
-
-    val symptoms: String
+data class ScheduleAvailability(
+    @SerialName("schedule_id") val scheduleId: Int,
+    @SerialName("appointment_date") val appointmentDate: String,
+    val booked: Int,
 )
 
 
@@ -375,18 +362,20 @@ object ClinicRepo {
             ?: 0
     }
 
-    private suspend fun fetchActive(userId: String): Appointment? =
-        supabase.from("appointments")
+    private suspend fun fetchActive(userId: String): Appointment? {
+        val list = supabase.from("appointments")
             .select {
                 filter {
                     eq("user_id", userId)
-                    isIn("status", listOf("waiting", "called", "awaiting_medicine"))
+                    isIn("status", listOf("waiting", "called", "awaiting_medicine", "booked"))
                 }
                 order("created_at", Order.DESCENDING)
-                limit(1)
             }
             .decodeList<Appointment>()
-            .firstOrNull()
+
+        return list.firstOrNull { it.status != "booked" }
+            ?: list.filter { it.status == "booked" }.minByOrNull { it.appointmentDate.orEmpty() }
+    }
 
     private val pharmacyTimeout = Duration.ofHours(24)
 
@@ -551,6 +540,53 @@ object ClinicRepo {
     }
 
 
+    suspend fun loadAvailability(doctorId: Int, from: String, to: String): List<ScheduleAvailability> =
+        supabase.postgrest.rpc(
+            "get_schedule_availability",
+            buildJsonObject {
+                put("p_doctor", doctorId)
+                put("p_from", from)
+                put("p_to", to)
+            }
+        ).decodeAs<List<ScheduleAvailability>>()
+
+    suspend fun bookScheduled(request: AppointmentBookingRequest) {
+        val appt = supabase.postgrest.rpc(
+            "book_scheduled_appointment",
+            buildJsonObject {
+                put("p_schedule", request.scheduleId)
+                put("p_date", request.appointmentDate)
+                put("p_symptoms", request.symptoms)
+                put("p_payment_method", request.paymentMethod)
+                put("p_bpjs_number", request.bpjsNumber)
+                put("p_insurance_provider", request.insuranceProvider)
+                put("p_insurance_number", request.insuranceNumber)
+            }
+        ).decodeAs<Appointment>()
+
+        if (appointment == null || appointment?.status == "booked") {
+            appointment = appt
+            peopleAhead = if (appt.status == "waiting") fetchPeopleAhead(appt.id) else 0
+        }
+        completedAppointment = null
+        lastMessage = null
+    }
+
+    suspend fun checkIn() {
+        val appt = appointment ?: return
+
+        val updated = supabase.postgrest.rpc(
+            "check_in_appointment",
+            buildJsonObject {
+                put("p_appointment", appt.id)
+            }
+        ).decodeAs<Appointment>()
+
+        appointment = updated
+        peopleAhead = fetchPeopleAhead(updated.id)
+    }
+
+
     suspend fun finishSession(needsMedicine: Boolean) {
         val appt = appointment ?: return
 
@@ -585,7 +621,6 @@ object ClinicRepo {
     }
 
 
-    /** Leaves the queue. Only works while the appointment is still "waiting". */
     suspend fun cancelAppointment() {
         val appt = appointment ?: return
 
@@ -596,7 +631,7 @@ object ClinicRepo {
                 select()
                 filter {
                     eq("id", appt.id)
-                    eq("status", "waiting")
+                    isIn("status", listOf("waiting", "booked"))
                 }
             }
             .decodeList<Appointment>()
@@ -606,5 +641,6 @@ object ClinicRepo {
         appointment = null
         peopleAhead = 0
         lastMessage = "Your appointment was cancelled."
+        loadActive()
     }
 }
