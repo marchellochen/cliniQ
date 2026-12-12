@@ -40,11 +40,39 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    // Shows the latest name, including after coming back from Edit profile
     override fun onResume() {
         super.onResume()
-        binding.tvName.text = ClinicRepo.displayName
+        render()
+        if (ClinicRepo.profile.id == null) {
+            launchSafely {
+                ClinicRepo.refreshHome()
+                render()
+            }
+        }
     }
+
+    private fun render() {
+        val profile = ClinicRepo.profile
+        val name = ClinicRepo.displayName
+        binding.tvInitial.text = name.split(" ").filter { it.isNotBlank() }.take(2)
+            .joinToString("") { it.first().uppercase() }.ifEmpty { "?" }
+        binding.tvName.text = name
+        binding.tvEmail.text = ClinicRepo.email
+
+        binding.tvNik.text = valueOrDash(profile.nik)
+        binding.tvDob.text = valueOrDash(formatDob(profile.dateOfBirth))
+        binding.tvGender.text = valueOrDash(profile.gender)
+        binding.tvPhone.text = valueOrDash(profile.phone)
+
+        binding.tvBloodType.text = valueOrDash(profile.bloodType)
+        binding.tvAllergies.text = valueOrNone(profile.allergies)
+        binding.tvConditions.text = valueOrNone(profile.conditions)
+        binding.tvMedications.text = valueOrNone(profile.medications)
+    }
+
+    private fun valueOrDash(value: String?) = value?.takeIf { it.isNotBlank() } ?: "–"
+
+    private fun valueOrNone(value: String?) = value?.takeIf { it.isNotBlank() } ?: "None"
 
     override fun onDestroyView() {
         super.onDestroyView()

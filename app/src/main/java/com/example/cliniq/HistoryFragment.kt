@@ -1,11 +1,10 @@
 package com.example.cliniq
 
-import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -13,9 +12,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.cliniq.databinding.FragmentHistoryBinding
 import com.example.cliniq.databinding.ItemHistoryBinding
 import kotlinx.coroutines.CancellationException
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class HistoryFragment : Fragment() {
 
@@ -33,14 +34,12 @@ class HistoryFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         binding.rvHistory.layoutManager = LinearLayoutManager(requireContext())
-
         binding.swipeRefresh.setColorSchemeResources(R.color.teal)
+        binding.swipeRefresh.setOnChildScrollUpCallback { _, _ -> binding.rvHistory.canScrollVertically(-1) }
         binding.swipeRefresh.setOnRefreshListener { load() }
     }
 
-    // Reload every time this tab becomes visible, so new or cancelled bookings show up
     override fun onResume() {
         super.onResume()
         binding.swipeRefresh.isRefreshing = true
@@ -52,12 +51,8 @@ class HistoryFragment : Fragment() {
         _binding = null
     }
 
-    private fun load() = launchSafely(
-        onDone = { binding.swipeRefresh.isRefreshing = false },
-    ) {
-        // Load doctors first so each row can show the doctor's name
+    private fun load() = launchSafely(onDone = { _binding?.swipeRefresh?.isRefreshing = false }) {
         ClinicRepo.loadDoctors()
-
         val items = ClinicRepo.loadHistory()
 
         val prescriptions = try {
@@ -73,35 +68,18 @@ class HistoryFragment : Fragment() {
     }
 }
 
-
-private val dateFormat = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm")
-
-/** Supabase sends timestamps, then shows it in phone's timezone. */
-private fun formatDate(iso: String?): String = try {
-    OffsetDateTime.parse(iso)
-        .atZoneSameInstant(ZoneId.systemDefault())
-        .format(dateFormat)
-} catch (e: Exception) {
-    iso.orEmpty()
-}
-
-
-/** One row (item_history.xml) per past appointment. */
 class HistoryAdapter(
     private val items: List<Appointment>,
-    private val prescriptions: Map<Long, Prescription> = emptyMap(),
+    private val prescriptions: Map<Long, Prescription>,
 ) : RecyclerView.Adapter<HistoryAdapter.ViewHolder>() {
 
     class ViewHolder(val binding: ItemHistoryBinding) : RecyclerView.ViewHolder(binding.root)
 
+    private val dateTime = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH)
+    private val dateOnly = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        ViewHolder(
-            ItemHistoryBinding.inflate(
-                LayoutInflater.from(parent.context),
-                parent,
-                false,
-            )
-        )
+        ViewHolder(ItemHistoryBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun getItemCount() = items.size
 
@@ -110,45 +88,52 @@ class HistoryAdapter(
         val b = holder.binding
         val doctor = ClinicRepo.doctorFor(appt.doctorId)
 
-        b.tvQueue.text = appt.queueNo
-        b.tvDoctor.text = if (doctor != null)
-            "${doctor.name} · ${doctor.specialty}"
-        else
-            "Doctor #${appt.doctorId}"
-        b.tvDate.text = formatDate(appt.createdAt)
+        b.tvDate.text = dateText(appt)
+        b.tvDoctor.text = doctor?.name ?: "Doctor #${appt.doctorId}"
+        b.tvMeta.text = listOfNotNull(
+            doctor?.specialty,
+            "Queue ${appt.queueNo}",
+            appt.pharmacyQueueNo?.let { "Pharmacy $it" }
+        ).joinToString(" · ")
         b.tvSymptoms.text = appt.symptoms
+        b.tvSymptoms.isVisible = appt.symptoms.isNotBlank() && appt.symptoms != "-"
 
-        b.tvPharmacy.isVisible = appt.pharmacyQueueNo != null
-        b.tvPharmacy.text = "Pharmacy queue: ${appt.pharmacyQueueNo}"
+        val (label, background, color) = when (appt.status) {
+            "booked" -> Triple("Booked", R.drawable.bg_pill_blue, "#1F5F99")
+            "waiting" -> Triple("Waiting", R.drawable.bg_pill_teal, "#0A5560")
+            "called" -> Triple("Your turn", R.drawable.bg_pill_amber, "#8A4B0A")
+            "awaiting_medicine" -> Triple("Medicine", R.drawable.bg_pill_amber, "#8A4B0A")
+            "completed", "done" -> Triple("Completed", R.drawable.bg_pill_green, "#1E6B3A")
+            else -> Triple("Cancelled", R.drawable.bg_pill_gray, "#5B6B6D")
+        }
+        b.tvStatus.text = label
+        b.tvStatus.setBackgroundResource(background)
+        b.tvStatus.setTextColor(Color.parseColor(color))
 
         val prescription = prescriptions[appt.id]
-        b.tvPrescription.isVisible = prescription != null
+        b.layoutPrescription.isVisible = prescription != null
         if (prescription != null) {
-            holder.itemView.setOnClickListener {
+            b.root.setOnClickListener {
                 PrescriptionDetailActivity.open(
                     it.context,
                     prescription,
-                    doctorLine = b.tvDoctor.text.toString(),
+                    doctorLine = listOfNotNull(doctor?.name, doctor?.specialty).joinToString(" · "),
                     dateLine = b.tvDate.text.toString(),
                 )
             }
         } else {
-            holder.itemView.setOnClickListener(null)
-            holder.itemView.isClickable = false
+            b.root.setOnClickListener(null)
+            b.root.isClickable = false
         }
+    }
 
-        // Status label and its color
-        val (label, color) = when (appt.status) {
-            "booked" -> "Booked" to R.color.status_pharmacy
-            "waiting" -> "Waiting" to R.color.status_waiting
-            "called" -> "Your turn" to R.color.status_waiting
-            "awaiting_medicine" -> "Awaiting medicine" to R.color.status_pharmacy
-            "completed", "done" -> "Completed" to R.color.status_done
-            else -> "Cancelled" to R.color.status_cancelled
+    private fun dateText(appt: Appointment): String {
+        if (appt.status == "booked" && appt.appointmentDate != null) {
+            return runCatching { LocalDate.parse(appt.appointmentDate.take(10)).format(dateOnly) }
+                .getOrDefault(appt.appointmentDate)
         }
-        b.tvStatus.text = label
-        b.tvStatus.backgroundTintList = ColorStateList.valueOf(
-            ContextCompat.getColor(holder.itemView.context, color)
-        )
+        return runCatching {
+            OffsetDateTime.parse(appt.createdAt).atZoneSameInstant(ZoneId.systemDefault()).format(dateTime)
+        }.getOrDefault(appt.createdAt.orEmpty())
     }
 }

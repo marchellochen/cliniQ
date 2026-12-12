@@ -217,6 +217,9 @@ object ClinicRepo {
         get() = profile.fullName?.takeIf { it.isNotBlank() }
             ?: supabase.auth.currentUserOrNull()?.email?.substringBefore("@").orEmpty()
 
+    val email: String
+        get() = supabase.auth.currentUserOrNull()?.email.orEmpty()
+
     fun doctorFor(id: Int) = doctors.firstOrNull { it.id == id }
 
     private fun uid(): String =
