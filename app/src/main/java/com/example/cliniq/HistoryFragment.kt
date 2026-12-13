@@ -117,8 +117,8 @@ class HistoryAdapter(
                 PrescriptionDetailActivity.open(
                     it.context,
                     prescription,
-                    doctorLine = listOfNotNull(doctor?.name, doctor?.specialty).joinToString(" · "),
-                    dateLine = b.tvDate.text.toString(),
+                    doctorLine = doctor?.name.orEmpty(),
+                    dateLine = listOfNotNull(doctor?.specialty, b.tvDate.text.toString()).joinToString(" · "),
                 )
             }
         } else {
