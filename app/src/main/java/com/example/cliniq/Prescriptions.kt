@@ -56,10 +56,10 @@ fun ViewPrescriptionBinding.render(prescription: Prescription, allergies: String
     layoutMedicines.showMedicines(prescription.items, matches.map { it.first }.toSet())
     tvNoMedicine.isVisible = prescription.items.isEmpty()
 
-    layoutAllergyWarning.isVisible = matches.isNotEmpty()
+    tvAllergyWarning.isVisible = matches.isNotEmpty()
     tvAllergyWarning.text = matches.joinToString("\n") { (medicine, allergy) ->
-        "$medicine may match your recorded allergy \"$allergy\"."
-    } + "\nPlease confirm with the pharmacist before taking it."
+        "$medicine may match your allergy \"$allergy\". Ask the pharmacist first."
+    }
 }
 
 fun LinearLayout.showMedicines(items: List<PrescriptionItem>, flagged: Set<String> = emptySet()) {
