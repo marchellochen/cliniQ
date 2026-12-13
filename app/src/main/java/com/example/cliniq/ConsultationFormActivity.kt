@@ -33,8 +33,7 @@ class ConsultationFormActivity : BaseActivity() {
 
         binding = ActivityConsultationFormBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        setupBar("Consultation")
-        keepContentBelowActionBar(binding.root)
+        setupHeader(binding.header, "Consultation")
 
         showPatient()
 
@@ -50,9 +49,9 @@ class ConsultationFormActivity : BaseActivity() {
         val age = patient.dateOfBirth
             ?.let { runCatching { Period.between(LocalDate.parse(it.take(10)), LocalDate.now()).years }.getOrNull() }
         binding.tvPatientInfo.text = listOfNotNull(
-            age?.let { "$it years old" },
+            age?.let { "$it yrs" },
             patient.gender?.takeIf { it.isNotBlank() },
-            patient.bloodType?.takeIf { it.isNotBlank() }?.let { "Blood type $it" },
+            patient.bloodType?.takeIf { it.isNotBlank() }?.let { "Blood $it" },
         ).joinToString(" · ")
         binding.tvPatientInfo.isVisible = binding.tvPatientInfo.text.isNotEmpty()
 
@@ -60,9 +59,9 @@ class ConsultationFormActivity : BaseActivity() {
         binding.tvDoctor.isVisible = binding.tvDoctor.text.isNotEmpty()
 
         val allergies = allergyList(patient.allergies)
-        binding.layoutAllergy.isVisible = allergies.isNotEmpty()
+        binding.tvAllergies.isVisible = allergies.isNotEmpty()
         binding.tvNoAllergy.isVisible = allergies.isEmpty()
-        binding.tvAllergies.text = allergies.joinToString(", ")
+        binding.tvAllergies.text = "Allergic to ${allergies.joinToString(", ")}"
 
         binding.tvHealthInfo.text = listOfNotNull(
             patient.conditions?.takeIf { it.isNotBlank() }?.let { "Conditions: $it" },
@@ -83,7 +82,7 @@ class ConsultationFormActivity : BaseActivity() {
         row.etName.doAfterTextChanged { text ->
             val match = allergyMatch(text?.toString().orEmpty(), patient.allergies)
             row.tvAllergyMatch.isVisible = match != null
-            row.tvAllergyMatch.text = "⚠ The patient is allergic to \"$match\""
+            row.tvAllergyMatch.text = "The patient is allergic to \"$match\""
         }
 
         row.btnRemove.setOnClickListener {

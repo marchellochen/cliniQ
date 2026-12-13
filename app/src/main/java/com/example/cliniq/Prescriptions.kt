@@ -66,8 +66,9 @@ fun LinearLayout.showMedicines(items: List<PrescriptionItem>, flagged: Set<Strin
     removeAllViews()
     val inflater = LayoutInflater.from(context)
 
-    items.forEach { item ->
+    items.forEachIndexed { index, item ->
         val row = ItemMedicineBinding.inflate(inflater, this, true)
+        row.divider.isVisible = index > 0
         row.tvMedicineName.text = item.medicineName
         row.tvQuantity.text = item.quantity?.let { "x$it" }.orEmpty()
         row.tvDosage.text = item.dosage.orEmpty()
@@ -76,7 +77,7 @@ fun LinearLayout.showMedicines(items: List<PrescriptionItem>, flagged: Set<Strin
         row.tvInstructions.isVisible = !item.instructions.isNullOrBlank()
 
         if (item.medicineName in flagged) {
-            row.root.setBackgroundResource(R.drawable.bg_warning)
+            row.content.setBackgroundResource(R.drawable.bg_warning)
             row.tvMedicineName.setTextColor(context.getColor(R.color.danger))
             row.tvMedicineName.text = "⚠ ${item.medicineName}"
         }

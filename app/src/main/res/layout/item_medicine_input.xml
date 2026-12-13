@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="10dp"
-    android:background="@drawable/bg_session_chip"
+    android:background="@drawable/bg_card"
     android:orientation="vertical"
     android:padding="12dp">
 
@@ -18,84 +18,83 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="@color/dark_navy"
+            android:textColor="@color/ink"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
-        <com.google.android.material.button.MaterialButton
+        <TextView
             android:id="@+id/btnRemove"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:minHeight="0dp"
+            android:background="?attr/selectableItemBackground"
+            android:padding="4dp"
             android:text="Remove"
-            android:textAllCaps="false"
-            android:textColor="@color/danger" />
+            android:textColor="@color/danger"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/tvAllergyMatch"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:background="@drawable/bg_warning"
-        android:padding="8dp"
-        android:textColor="@color/danger"
-        android:textSize="13sp"
-        android:textStyle="bold"
+        style="@style/CliniqAllergyNote"
         android:visibility="gone" />
 
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="8dp" />
+
     <com.google.android.material.textfield.TextInputLayout
-        style="@style/Field"
-        android:hint="Medicine name *">
+        style="@style/SignupField">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SignupInput"
+            android:hint="Medicine name"
             android:inputType="textCapWords" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:orientation="horizontal">
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Field"
+            style="@style/SignupField"
             android:layout_width="0dp"
             android:layout_marginEnd="8dp"
-            android:layout_weight="2"
-            android:hint="Dosage (e.g. 500 mg)">
+            android:layout_weight="1">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etDosage"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/SignupInput"
+                android:hint="Dosage, e.g. 500 mg"
                 android:inputType="text" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Field"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:hint="Qty">
+            style="@style/SignupField"
+            android:layout_width="80dp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etQuantity"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/SignupInput"
+                android:hint="Qty"
                 android:inputType="number" />
         </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="8dp" />
+
     <com.google.android.material.textfield.TextInputLayout
-        style="@style/Field"
-        android:hint="How to take it (e.g. 3x a day after meals)">
+        style="@style/SignupField">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etInstructions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            style="@style/SignupInput"
+            android:hint="How to take it, e.g. 3x a day after meals"
             android:inputType="textCapSentences" />
     </com.google.android.material.textfield.TextInputLayout>
 </LinearLayout>

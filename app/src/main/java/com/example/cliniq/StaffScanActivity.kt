@@ -34,8 +34,7 @@ class StaffScanActivity : BaseActivity() {
 
         binding = ActivityStaffScanBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        setupBar("Scan QR")
-        keepContentBelowActionBar(binding.root)
+        setupHeader(binding.header, "Scan QR")
 
         binding.btnScan.setOnClickListener { openScanner() }
 
@@ -65,7 +64,7 @@ class StaffScanActivity : BaseActivity() {
             if (state is StaffScanState.Success || state is StaffScanState.Error) View.VISIBLE else View.GONE
         binding.tvIntro.visibility = if (state is StaffScanState.Idle) View.VISIBLE else View.GONE
         binding.btnScan.isEnabled = state !is StaffScanState.Loading
-        binding.btnScan.text = if (state is StaffScanState.Idle) "Scan QR" else "Scan Next"
+        binding.btnScan.text = if (state is StaffScanState.Idle) "Scan QR" else "Scan next"
 
         when (state) {
             is StaffScanState.Success -> {
@@ -92,8 +91,6 @@ class StaffScanActivity : BaseActivity() {
     private fun setDetailsVisible(visible: Boolean) {
         val v = if (visible) View.VISIBLE else View.GONE
         binding.tvResultQueue.visibility = v
-        binding.tvResultPatient.visibility = v
-        binding.tvResultDoctor.visibility = v
-        binding.tvResultRoom.visibility = v
+        binding.layoutDetails.visibility = v
     }
 }

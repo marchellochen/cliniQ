@@ -13,8 +13,7 @@ class PrescriptionDetailActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         val binding = ActivityPrescriptionDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        setupBar("My Prescription")
-        keepContentBelowActionBar(binding.root)
+        setupHeader(binding.header, "Prescription")
 
         val prescription = intent.getStringExtra(EXTRA_PRESCRIPTION)
             ?.let { runCatching { json.decodeFromString(Prescription.serializer(), it) }.getOrNull() }
@@ -28,7 +27,18 @@ class PrescriptionDetailActivity : BaseActivity() {
         binding.tvDate.text = intent.getStringExtra(EXTRA_DATE).orEmpty()
         binding.tvDate.isVisible = binding.tvDate.text.isNotEmpty()
 
-        binding.prescriptionCard.render(prescription, ClinicRepo.profile.allergies)
+        binding.tvDiagnosis.text = prescription.diagnosis?.takeIf { it.isNotBlank() } ?: "–"
+        binding.tvNotes.text = prescription.notes.orEmpty()
+        binding.groupNotes.isVisible = !prescription.notes.isNullOrBlank()
+
+        val matches = allergyMatches(prescription.items, ClinicRepo.profile.allergies)
+        binding.layoutMedicines.showMedicines(prescription.items, matches.map { it.first }.toSet())
+        binding.layoutMedicines.isVisible = prescription.items.isNotEmpty()
+        binding.tvNoMedicine.isVisible = prescription.items.isEmpty()
+        binding.layoutAllergyWarning.isVisible = matches.isNotEmpty()
+        binding.tvAllergyWarning.text = matches.joinToString("\n") { (medicine, allergy) ->
+            "$medicine may match your allergy \"$allergy\". Ask the pharmacist first."
+        }
     }
 
     companion object {

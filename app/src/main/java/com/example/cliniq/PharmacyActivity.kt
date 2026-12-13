@@ -1,11 +1,10 @@
 package com.example.cliniq
 
-import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -35,8 +34,7 @@ class PharmacyActivity : BaseActivity() {
 
         binding = ActivityPharmacyBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        setupBar("Pharmacy Queue")
-        keepContentBelowActionBar(binding.root)
+        setupHeader(binding.header, "Pharmacy")
 
         binding.rvQueue.layoutManager = LinearLayoutManager(this)
         binding.rvQueue.adapter = adapter
@@ -62,6 +60,7 @@ class PharmacyActivity : BaseActivity() {
         try {
             val tickets = ClinicRepo.loadPharmacyQueue()
             adapter.submit(tickets)
+            setHeader(binding.header, "Pharmacy", if (tickets.isEmpty()) null else "${tickets.size} waiting for medicine")
             binding.tvEmpty.text = "No patients waiting for medicine"
             binding.tvEmpty.isVisible = tickets.isEmpty()
         } catch (e: CancellationException) {
@@ -135,36 +134,35 @@ class PharmacyAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val t = items[position]
         val b = holder.binding
-        val context = holder.itemView.context
 
         b.tvQueueNo.text = t.pharmacyQueueNo ?: "–"
         b.tvPatient.text = t.patientName?.takeIf { it.isNotBlank() } ?: "Unknown patient"
-        b.tvDoctor.text = t.doctorName?.let { "Prescribed by $it" }.orEmpty()
+        b.tvDoctor.text = t.doctorName.orEmpty()
         b.tvDoctor.isVisible = t.doctorName != null
 
-        val (label, color) = when (t.pharmacyStatus) {
-            "preparing" -> "Preparing" to R.color.status_waiting
-            "ready" -> "Ready" to R.color.status_done
-            else -> "New" to R.color.status_pharmacy
+        val (label, background, color) = when (t.pharmacyStatus) {
+            "preparing" -> Triple("Preparing", R.drawable.bg_pill_amber, "#8A4B0A")
+            "ready" -> Triple("Ready", R.drawable.bg_pill_green, "#1E6B3A")
+            else -> Triple("New", R.drawable.bg_pill_blue, "#1F5F99")
         }
         b.tvStatus.text = label
-        b.tvStatus.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, color))
+        b.tvStatus.setBackgroundResource(background)
+        b.tvStatus.setTextColor(Color.parseColor(color))
 
         val allergies = allergyList(t.allergies)
         val matches = allergyMatches(t.items, t.allergies)
-        b.layoutAllergy.isVisible = allergies.isNotEmpty()
-        b.tvNoAllergy.isVisible = allergies.isEmpty()
-        b.tvAllergies.text = allergies.joinToString(", ")
+        b.tvAllergies.isVisible = allergies.isNotEmpty()
+        b.tvAllergies.text = "Allergic to ${allergies.joinToString(", ")}"
         b.tvAllergyMatch.isVisible = matches.isNotEmpty()
         b.tvAllergyMatch.text = matches.joinToString("\n") { (medicine, allergy) ->
             "$medicine matches the allergy \"$allergy\". Check with the doctor before handing it over."
         }
 
-        b.tvDiagnosis.text = t.diagnosis?.takeIf { it.isNotBlank() } ?: "–"
         b.layoutMedicines.showMedicines(t.items, matches.map { it.first }.toSet())
+        b.layoutMedicines.isVisible = t.items.isNotEmpty()
         b.tvNoMedicine.isVisible = t.items.isEmpty()
-        b.tvNotes.text = t.notes.orEmpty()
-        b.groupNotes.isVisible = !t.notes.isNullOrBlank()
+        b.tvNotes.text = "Note: ${t.notes.orEmpty()}"
+        b.tvNotes.isVisible = !t.notes.isNullOrBlank()
 
         b.btnAction.text = when (nextPharmacyStatus(t.pharmacyStatus)) {
             "preparing" -> "Start preparing"

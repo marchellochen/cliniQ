@@ -34,8 +34,7 @@ class ConsultationsActivity : BaseActivity() {
 
         binding = ActivityConsultationsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        setupBar("Consultations")
-        keepContentBelowActionBar(binding.root)
+        setupHeader(binding.header, "Consultations")
 
         binding.rvPatients.layoutManager = LinearLayoutManager(this)
         binding.rvPatients.adapter = adapter
@@ -61,6 +60,11 @@ class ConsultationsActivity : BaseActivity() {
         try {
             val patients = ClinicRepo.loadConsultationQueue()
             adapter.submit(patients)
+            setHeader(binding.header, "Consultations", when (patients.size) {
+                0 -> null
+                1 -> "1 patient in the room"
+                else -> "${patients.size} patients in the room"
+            })
             binding.tvEmpty.text =
                 "No patient in the consultation room.\nScan a patient's QR code to call them in."
             binding.tvEmpty.isVisible = patients.isEmpty()
@@ -109,7 +113,7 @@ class ConsultationAdapter(
 
         val allergies = allergyList(p.allergies)
         b.tvAllergies.isVisible = allergies.isNotEmpty()
-        b.tvAllergies.text = "Allergies: ${allergies.joinToString(", ")}"
+        b.tvAllergies.text = "Allergic to ${allergies.joinToString(", ")}"
 
         b.tvSymptoms.text = p.symptoms.orEmpty()
         b.tvSymptoms.isVisible = !p.symptoms.isNullOrBlank()

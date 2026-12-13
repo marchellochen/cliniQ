@@ -1,23 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/ground"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_screen_header" />
+
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never">
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/InfoCard">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="24dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="14dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -30,179 +44,145 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textColor="@color/dark_navy"
-                        android:textSize="16sp"
+                        android:textColor="@color/ink"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvQueueNo"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/scrub_blue"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        style="@style/CliniqPill"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_pill_teal"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/teal_dark" />
                 </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvPatientInfo"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="@color/gray"
+                    android:textColor="@color/muted"
                     android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/tvDoctor"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/gray"
-                    android:textSize="13sp" />
-
-                <LinearLayout
-                    android:id="@+id/layoutAllergy"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_warning"
-                    android:orientation="horizontal"
-                    android:padding="12dp"
-                    android:visibility="gone">
+                    android:textColor="@color/muted"
+                    android:textSize="13sp" />
 
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_warning" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="PATIENT ALLERGIES"
-                            android:textColor="@color/danger"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvAllergies"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/danger"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/tvAllergies"
+                    style="@style/CliniqAllergyNote"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/tvNoAllergy"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="8dp"
                     android:text="No known allergies"
-                    android:textColor="@color/status_done"
+                    android:textColor="@color/muted"
                     android:textSize="13sp"
-                    android:textStyle="bold"
                     android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/tvHealthInfo"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:textColor="@color/dark_navy"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="Symptoms"
-                    android:textColor="@color/gray"
+                    android:layout_marginTop="8dp"
+                    android:textColor="@color/ink_label"
                     android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/tvSymptoms"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/dark_navy" />
+                    android:layout_marginTop="8dp"
+                    android:textColor="@color/ink_label"
+                    android:textSize="14sp" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Diagnosis"
-            android:textColor="@color/teal_dark"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            <TextView
+                style="@style/SignupLabel"
+                android:layout_marginTop="18dp"
+                android:text="Diagnosis" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layoutDiagnosis"
-            style="@style/Field"
-            android:hint="Diagnosis *">
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutDiagnosis"
+                style="@style/SignupField">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etDiagnosis"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etDiagnosis"
+                    style="@style/SignupInput"
+                    android:hint="e.g. Acute upper respiratory infection"
+                    android:inputType="textCapSentences|textMultiLine" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/SignupLabel"
+                android:layout_marginTop="18dp"
+                android:text="Notes for the patient" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/SignupField">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etNotes"
+                    style="@style/SignupInput"
+                    android:hint="Optional"
+                    android:inputType="textCapSentences|textMultiLine" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/CliniqSectionTitle"
+                android:layout_width="match_parent"
+                android:layout_marginTop="22dp"
+                android:layout_weight="0"
+                android:text="Prescription" />
+
+            <TextView
+                android:id="@+id/tvNoMedicineHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textCapSentences|textMultiLine" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="4dp"
+                android:text="No medicine added. The patient will skip the pharmacy."
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Field"
-            android:hint="Notes for the patient (optional)">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etNotes"
+            <LinearLayout
+                android:id="@+id/layoutMedicines"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textCapSentences|textMultiLine" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:orientation="vertical" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="Prescription"
-            android:textColor="@color/teal_dark"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAddMedicine"
+                style="@style/CliniqSecondaryButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="10dp"
+                android:text="Add medicine"
+                android:textSize="14sp"
+                app:strokeColor="@color/line" />
+        </LinearLayout>
+    </ScrollView>
 
-        <TextView
-            android:id="@+id/tvNoMedicineHint"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="No medicine added. The patient will skip the pharmacy."
-            android:textColor="@color/gray"
-            android:textSize="13sp" />
-
-        <LinearLayout
-            android:id="@+id/layoutMedicines"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAddMedicine"
-            style="@style/BigButtonOutlined"
-            android:layout_marginTop="12dp"
-            android:text="+ Add medicine"
-            android:textAllCaps="false" />
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_top_divider"
+        android:paddingStart="20dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="16dp">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnFinish"
-            style="@style/BigButton"
-            android:layout_marginTop="24dp"
-            android:text="Finish consultation"
-            android:textAllCaps="false"
-            app:backgroundTint="@color/teal" />
-    </LinearLayout>
-</ScrollView>
+            style="@style/CliniqPrimaryButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="Finish consultation" />
+    </FrameLayout>
+</LinearLayout>
