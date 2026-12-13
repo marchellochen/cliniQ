@@ -69,67 +69,16 @@
     </style>
 
     <!-- PRIMARY BUTTON -->
-    <style name="BigButton"
-        parent="Widget.MaterialComponents.Button">
-
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">56dp</item>
-        <item name="android:layout_marginTop">8dp</item>
-        <item name="cornerRadius">14dp</item>
-
-    </style>
 
     <!-- OUTLINED BUTTON -->
-    <style name="BigButtonOutlined"
-        parent="Widget.MaterialComponents.Button.OutlinedButton">
-
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">56dp</item>
-        <item name="android:layout_marginTop">8dp</item>
-        <item name="cornerRadius">14dp</item>
-
-    </style>
 
     <!-- DANGER BUTTON -->
-    <style name="BigButtonDanger" parent="BigButton">
-
-        <item name="backgroundTint">@color/danger</item>
-
-    </style>
 
     <!-- INPUT FIELD -->
-    <style name="Field"
-        parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
-
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">10dp</item>
-        <item name="cursorColor">@color/teal</item>
-        <item name="cursorErrorColor">@color/teal</item>
-
-    </style>
 
     <!-- DROPDOWN FIELD -->
-    <style name="FieldDropdown"
-        parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
-
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">10dp</item>
-
-    </style>
 
     <!-- INFORMATION CARD -->
-    <style name="InfoCard"
-        parent="Widget.MaterialComponents.CardView">
-
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="cardBackgroundColor">@color/mint</item>
-        <item name="cardCornerRadius">18dp</item>
-        <item name="cardElevation">0dp</item>
-
-    </style>
 
     <style name="SignupLabel">
         <item name="android:layout_width">match_parent</item>

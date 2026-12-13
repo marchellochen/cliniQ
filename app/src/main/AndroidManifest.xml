@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
     <uses-permission android:name="android.permission.CAMERA" />
 
     <application
@@ -26,7 +29,6 @@
         <activity android:name=".DoctorProfileActivity" />
         <activity android:name=".StaffScanActivity" />
         <activity android:name=".FormActivity" />
-        <activity android:name=".PrescriptionActivity" />
         <activity android:name=".PrescriptionDetailActivity" />
         <activity android:name=".PharmacyActivity" />
         <activity android:name=".ConsultationsActivity" />

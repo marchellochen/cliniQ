@@ -74,7 +74,6 @@ dependencies {
     // QR code generation and scanning
     implementation("com.google.zxing:core:3.5.3")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
-    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 
     // Supabase
     implementation(platform("io.github.jan-tennert.supabase:bom:3.5.0"))

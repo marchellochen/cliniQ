@@ -78,11 +78,7 @@ data class Appointment(
     @SerialName("qr_token") val qrToken: String? = null,
     @SerialName("called_at") val calledAt: String? = null,
     @SerialName("pharmacy_status") val pharmacyStatus: String? = null,
-) {
-
-    val qrPayload: String
-        get() = "CLINIQ:$id:$queueNo"
-}
+)
 
 @Serializable
 data class PrescriptionItem(
@@ -589,23 +585,6 @@ object ClinicRepo {
         peopleAhead = fetchPeopleAhead(updated.id)
     }
 
-
-    suspend fun finishSession(needsMedicine: Boolean) {
-        val appt = appointment ?: return
-
-        appointment = supabase.postgrest.rpc(
-            "finish_session",
-            buildJsonObject {
-                put("p_appointment", appt.id)
-                put("p_needs_medicine", needsMedicine)
-            }
-        ).decodeAs<Appointment>()
-
-        if (!needsMedicine) {
-            appointment = null
-            lastMessage = "Session complete. Get well soon!"
-        }
-    }
 
     suspend fun completePickup() {
         val appt = appointment ?: return
