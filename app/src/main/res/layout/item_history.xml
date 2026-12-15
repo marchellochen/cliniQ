@@ -56,6 +56,78 @@
         android:textSize="14sp" />
 
     <LinearLayout
+        android:id="@+id/layoutVisit"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_top_divider"
+        android:orientation="vertical"
+        android:paddingTop="10dp"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/CliniqEyebrow"
+            android:layout_marginTop="0dp"
+            android:text="Diagnosis" />
+
+        <TextView
+            android:id="@+id/tvDiagnosis"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/ink"
+            android:textSize="14sp"
+            android:layout_marginTop="2dp" />
+
+        <TextView
+            style="@style/CliniqEyebrow"
+            android:layout_marginTop="8dp"
+            android:text="Prescription" />
+
+        <TextView
+            android:id="@+id/tvPrescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/ink"
+            android:textSize="14sp"
+            android:layout_marginTop="2dp" />
+
+        <TextView
+            android:id="@+id/tvRedeemed"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/ink_label"
+            android:textSize="13sp"
+            android:layout_marginTop="8dp" />
+
+        <LinearLayout
+            android:id="@+id/rowPayment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Payment"
+                android:textColor="@color/muted"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvPayment"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:textColor="@color/ink"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:layout_weight="1"
+                android:layout_marginStart="16dp"
+                android:gravity="end"
+                android:fontFeatureSettings="tnum" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
         android:id="@+id/layoutPrescription"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -10,17 +10,10 @@ import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.put
-import java.time.Duration
-import java.time.OffsetDateTime
+import java.time.LocalDate
 
 
-// ---------------------------------------------------------------------------
-// Models: each class mirrors a table.
-// @SerialName maps the snake_case column to the Kotlin name.
-// ---------------------------------------------------------------------------
 
 @Serializable
 data class Doctor(
@@ -59,7 +52,6 @@ data class Profile(
     val medications: String? = null,
     val conditions: String? = null,
     val nik: String? = null,
-    @SerialName("is_staff") val isStaff: Boolean? = null,
 )
 
 @Serializable
@@ -78,6 +70,25 @@ data class Appointment(
     @SerialName("qr_token") val qrToken: String? = null,
     @SerialName("called_at") val calledAt: String? = null,
     @SerialName("pharmacy_status") val pharmacyStatus: String? = null,
+    @SerialName("checked_in_at") val checkedInAt: String? = null,
+    @SerialName("blood_pressure_systolic") val bloodPressureSystolic: Int? = null,
+    @SerialName("blood_pressure_diastolic") val bloodPressureDiastolic: Int? = null,
+    @SerialName("body_temperature") val bodyTemperature: Double? = null,
+    @SerialName("heart_rate") val heartRate: Int? = null,
+    @SerialName("weight_kg") val weightKg: Double? = null,
+    @SerialName("finished_at") val finishedAt: String? = null,
+    val prescription: String? = null,
+    @SerialName("medicine_redeemed") val medicineRedeemed: Boolean? = null,
+    @SerialName("payment_amount") val paymentAmount: Double? = null,
+    @SerialName("completed_at") val completedAt: String? = null,
+)
+
+/** What the doctor wrote after a visit (appointment_results table). */
+@Serializable
+data class AppointmentResult(
+    @SerialName("appointment_id") val appointmentId: Long,
+    val diagnosis: String? = null,
+    val notes: String? = null,
 )
 
 @Serializable
@@ -99,71 +110,12 @@ data class Prescription(
     @SerialName("prescription_items") val items: List<PrescriptionItem> = emptyList(),
 )
 
-@Serializable
-data class PharmacyTicket(
-    @SerialName("appointment_id") val appointmentId: Long,
-    @SerialName("pharmacy_queue_no") val pharmacyQueueNo: String? = null,
-    @SerialName("pharmacy_status") val pharmacyStatus: String? = null,
-    @SerialName("patient_name") val patientName: String? = null,
-    val allergies: String? = null,
-    @SerialName("doctor_name") val doctorName: String? = null,
-    val diagnosis: String? = null,
-    val notes: String? = null,
-    val items: List<PrescriptionItem> = emptyList(),
-)
-
-@Serializable
-data class ConsultationPatient(
-    @SerialName("appointment_id") val appointmentId: Long,
-    @SerialName("queue_no") val queueNo: String? = null,
-    @SerialName("called_at") val calledAt: String? = null,
-    val symptoms: String? = null,
-    val duration: String? = null,
-    @SerialName("doctor_name") val doctorName: String? = null,
-    val room: String? = null,
-    @SerialName("patient_name") val patientName: String? = null,
-    @SerialName("date_of_birth") val dateOfBirth: String? = null,
-    val gender: String? = null,
-    @SerialName("blood_type") val bloodType: String? = null,
-    val allergies: String? = null,
-    val conditions: String? = null,
-    val medications: String? = null,
-)
-
-@Serializable
-data class MedicineInput(
-    @SerialName("medicine_name") val medicineName: String,
-    val dosage: String? = null,
-    val instructions: String? = null,
-    val quantity: Int? = null,
-)
-
-@Serializable
-data class ConsultationResult(
-    val status: String,
-    @SerialName("pharmacy_queue_no") val pharmacyQueueNo: String? = null,
-)
-
-
 /** Result of the get_now_serving RPC. */
 @Serializable
 data class NowServing(
     @SerialName("queue_no") val queueNo: String? = null,
     @SerialName("waiting_count") val waitingCount: Int = 0,
 )
-
-/** Result of the scan_queue_qr RPC (success or failure). */
-@Serializable
-data class ScanResult(
-    val success: Boolean = false,
-    val message: String? = null,
-    @SerialName("appointment_id") val appointmentId: Long? = null,
-    @SerialName("queue_no") val queueNo: String? = null,
-    @SerialName("patient_name") val patientName: String? = null,
-    @SerialName("doctor_name") val doctorName: String? = null,
-    val room: String? = null,
-)
-
 
 data class AppointmentBookingRequest(
     val scheduleId: Int,
@@ -183,13 +135,9 @@ data class ScheduleAvailability(
 )
 
 
-// ---------------------------------------------------------------------------
-// All Supabase calls live here, so the screens never talk to the database directly.
-// ---------------------------------------------------------------------------
 
 object ClinicRepo {
 
-    // ----- Data kept in memory while the app runs -----
 
     var doctors: List<Doctor> = emptyList()
         private set
@@ -197,14 +145,8 @@ object ClinicRepo {
     var profile = Profile()
         private set
 
+    /** The visit to show first on Home: today's if there is one, else the next one. */
     var appointment: Appointment? = null
-        private set
-
-    var peopleAhead = 0
-        private set
-
-    /** The ticket that was just finished (status done), so the Queue page can show "Completed". */
-    var completedAppointment: Appointment? = null
         private set
 
     var lastMessage: String? = null
@@ -224,13 +166,11 @@ object ClinicRepo {
     private fun clear() {
         profile = Profile()
         appointment = null
-        completedAppointment = null
-        peopleAhead = 0
         lastMessage = null
+        SessionHolder.clear()
     }
 
 
-    // ----- Auth -----
 
     fun hasSession() = supabase.auth.currentSessionOrNull() != null
 
@@ -274,7 +214,20 @@ object ClinicRepo {
     }
 
 
-    // ----- Loading data -----
+
+    /** Asks the database for the logged-in user's role and remembers it in [SessionHolder]. */
+    suspend fun loadMyRole(): UserSession {
+        // The client sends the user's access token with the request
+        val result = supabase.postgrest.rpc("get_my_role", buildJsonObject { })
+            .decodeAs<MyRole>()
+
+        val role = UserRole.entries.firstOrNull { it.name.equals(result.role, ignoreCase = true) }
+            ?: error("Unknown account role: ${result.role}")
+
+        return UserSession(role, result.doctorId, result.branchId).also(SessionHolder::set)
+    }
+
+
 
     suspend fun refreshHome() {
         loadProfile()
@@ -290,7 +243,7 @@ object ClinicRepo {
             .decodeList<Doctor>()
     }
 
-    private suspend fun loadProfile() {
+    suspend fun loadProfile() {
         val id = uid()
 
         profile = supabase.from("profiles")
@@ -327,81 +280,36 @@ object ClinicRepo {
     }
 
 
-    /** The patient's current queue entry (waiting for the doctor, or waiting for medicine). */
-    private suspend fun loadActive() {
+    /**
+     * The patient's visits for today and later that are not finished or cancelled,
+     * soonest first. Among visits on the same day, the one furthest along comes first.
+     */
+    suspend fun loadActive(): List<Appointment> {
         val id = uid()
-        val previous = appointment
+        val today = LocalDate.now()
 
-        var active = fetchActive(id)
-        if (active != null && isStalePharmacy(active)) {
-            closeStalePharmacy(listOf(active))
-            lastMessage = "Your pharmacy queue was closed automatically after 24 hours."
-            active = fetchActive(id)
-        }
-        appointment = active
-
-        // The ticket we were showing left the active list: it may have just been completed
-        if (appointment == null && previous != null) {
-            val latest = supabase.from("appointments")
-                .select {
-                    filter { eq("id", previous.id) }
-                }
-                .decodeSingleOrNull<Appointment>()
-
-            if (latest?.status == "done" || latest?.status == "completed") {
-                completedAppointment = latest
-            }
-        } else if (appointment != null) {
-            completedAppointment = null
-        }
-
-        peopleAhead = appointment
-            ?.takeIf { it.status == "waiting" }
-            ?.let { fetchPeopleAhead(it.id) }
-            ?: 0
-    }
-
-    private suspend fun fetchActive(userId: String): Appointment? {
-        val list = supabase.from("appointments")
+        val active = supabase.from("appointments")
             .select {
                 filter {
-                    eq("user_id", userId)
-                    isIn("status", listOf("waiting", "called", "awaiting_medicine", "booked"))
+                    eq("user_id", id)
+                    or {
+                        gte("appointment_date", today.toString())
+                        exact("appointment_date", null)
+                    }
                 }
-                order("created_at", Order.DESCENDING)
             }
             .decodeList<Appointment>()
+            // Filtered here so that a status the app does not know is still shown
+            .filter { it.visitStatus != VisitStatus.DONE && it.visitStatus != VisitStatus.CANCELLED }
+            .filter { appt -> appt.visitDate?.isBefore(today) != true }
+            .sortedWith(
+                compareBy<Appointment> { it.visitDate }
+                    .thenByDescending { it.visitStatus?.step ?: 0 }
+                    .thenBy { it.createdAt }
+            )
 
-        return list.firstOrNull { it.status != "booked" }
-            ?: list.filter { it.status == "booked" }.minByOrNull { it.appointmentDate.orEmpty() }
-    }
-
-    private val pharmacyTimeout = Duration.ofHours(24)
-
-    private fun isStalePharmacy(appt: Appointment): Boolean {
-        if (appt.status != "awaiting_medicine") return false
-
-        val since = (appt.calledAt ?: appt.createdAt)
-            ?.let { runCatching { OffsetDateTime.parse(it) }.getOrNull() }
-            ?: return false
-
-        return Duration.between(since, OffsetDateTime.now()) > pharmacyTimeout
-    }
-
-    private suspend fun closeStalePharmacy(list: List<Appointment>): List<Appointment> {
-        val stale = list.filter(::isStalePharmacy).map { it.id }
-        if (stale.isEmpty()) return list
-
-        supabase.from("appointments").update({
-            set("status", "completed")
-        }) {
-            filter {
-                isIn("id", stale)
-                eq("status", "awaiting_medicine")
-            }
-        }
-
-        return list.map { if (it.id in stale) it.copy(status = "completed") else it }
+        appointment = active.firstOrNull()
+        return active
     }
 
     /** Who is being served by this doctor right now, and how many patients are still waiting. */
@@ -413,15 +321,6 @@ object ClinicRepo {
             }
         ).decodeAs<NowServing>()
 
-    /** Staff only: moves the queue forward for the patient who owns this QR token. */
-    suspend fun scanQueueQr(token: String): ScanResult =
-        supabase.postgrest.rpc(
-            "scan_queue_qr",
-            buildJsonObject {
-                put("p_token", token)
-            }
-        ).decodeAs<ScanResult>()
-
     suspend fun loadSchedule(scheduleId: Int): DoctorSchedule? =
         supabase.from("v_doctor_schedules")
             .select {
@@ -430,24 +329,23 @@ object ClinicRepo {
             .decodeList<DoctorSchedule>()
             .firstOrNull()
 
-    private suspend fun fetchPeopleAhead(appointmentId: Long): Int =
-        supabase.postgrest.rpc(
-            "people_ahead",
-            buildJsonObject {
-                put("p_appointment", appointmentId)
+    suspend fun loadResults(appointmentIds: List<Long>): Map<Long, AppointmentResult> {
+        if (appointmentIds.isEmpty()) return emptyMap()
+
+        return supabase.from("appointment_results")
+            .select {
+                filter { isIn("appointment_id", appointmentIds) }
             }
-        ).decodeAs<Int>()
-
-
-    /** Re-reads the current queue entry. Used by the ticket screen to keep "people ahead" fresh. */
-    suspend fun refreshActive() = loadActive()
+            .decodeList<AppointmentResult>()
+            .associateBy { it.appointmentId }
+    }
 
 
     /** Every appointment of the logged-in patient, newest first (RLS limits it to their own rows). */
     suspend fun loadHistory(): List<Appointment> {
         val id = uid()
 
-        val list = supabase.from("appointments")
+        return supabase.from("appointments")
             .select {
                 filter {
                     eq("user_id", id)
@@ -455,21 +353,10 @@ object ClinicRepo {
                 order("created_at", Order.DESCENDING)
             }
             .decodeList<Appointment>()
-
-        return closeStalePharmacy(list)
     }
 
 
     private val prescriptionColumns = Columns.raw("*, prescription_items(*)")
-
-    suspend fun loadPrescription(appointmentId: Long): Prescription? =
-        supabase.from("prescriptions")
-            .select(prescriptionColumns) {
-                filter { eq("appointment_id", appointmentId) }
-                limit(1)
-            }
-            .decodeList<Prescription>()
-            .firstOrNull()
 
     suspend fun loadPrescriptions(appointmentIds: List<Long>): Map<Long, Prescription> {
         if (appointmentIds.isEmpty()) return emptyMap()
@@ -482,40 +369,6 @@ object ClinicRepo {
             .associateBy { it.appointmentId }
     }
 
-    suspend fun loadPharmacyQueue(): List<PharmacyTicket> =
-        supabase.postgrest.rpc("get_pharmacy_queue").decodeAs<List<PharmacyTicket>>()
-
-    suspend fun loadConsultationQueue(): List<ConsultationPatient> =
-        supabase.postgrest.rpc("get_consultation_queue").decodeAs<List<ConsultationPatient>>()
-
-    suspend fun finishConsultation(
-        appointmentId: Long,
-        diagnosis: String,
-        notes: String,
-        items: List<MedicineInput>,
-    ): ConsultationResult =
-        supabase.postgrest.rpc(
-            "finish_consultation",
-            buildJsonObject {
-                put("p_appointment", appointmentId)
-                put("p_diagnosis", diagnosis)
-                put("p_notes", notes)
-                put("p_items", Json.encodeToJsonElement(ListSerializer(MedicineInput.serializer()), items))
-            }
-        ).decodeAs<ConsultationResult>()
-
-    suspend fun setPharmacyStatus(appointmentId: Long, status: String) {
-        supabase.postgrest.rpc(
-            "set_pharmacy_status",
-            buildJsonObject {
-                put("p_appointment", appointmentId)
-                put("p_status", status)
-            }
-        )
-    }
-
-
-    // ----- Booking flow -----
 
     suspend fun book(
         doctor: Doctor,
@@ -533,9 +386,7 @@ object ClinicRepo {
         ).decodeAs<Appointment>()
 
         appointment = appt
-        completedAppointment = null
         lastMessage = null
-        peopleAhead = fetchPeopleAhead(appt.id)
     }
 
 
@@ -563,65 +414,27 @@ object ClinicRepo {
             }
         ).decodeAs<Appointment>()
 
-        if (appointment == null || appointment?.status == "booked") {
+        if (appointment == null || appointment?.visitStatus == VisitStatus.WAITING) {
             appointment = appt
-            peopleAhead = if (appt.status == "waiting") fetchPeopleAhead(appt.id) else 0
         }
-        completedAppointment = null
         lastMessage = null
     }
 
-    suspend fun checkIn() {
-        val appt = appointment ?: return
-
-        val updated = supabase.postgrest.rpc(
-            "check_in_appointment",
-            buildJsonObject {
-                put("p_appointment", appt.id)
-            }
-        ).decodeAs<Appointment>()
-
-        appointment = updated
-        peopleAhead = fetchPeopleAhead(updated.id)
-    }
-
-
-    suspend fun completePickup() {
-        val appt = appointment ?: return
-
-        supabase.from("appointments").update({
-            set("status", "completed")
-        }) {
-            filter {
-                eq("id", appt.id)
-            }
-        }
-
-        appointment = null
-        completedAppointment = appt.copy(status = "completed")
-        lastMessage = "Medicine received. Session complete!"
-    }
-
-
-    suspend fun cancelAppointment() {
-        val appt = appointment ?: return
-
+    suspend fun cancelAppointment(id: Long) {
         val updated = supabase.from("appointments")
             .update({
                 set("status", "cancelled")
             }) {
                 select()
                 filter {
-                    eq("id", appt.id)
-                    isIn("status", listOf("waiting", "booked"))
+                    eq("id", id)
+                    eq("status", "waiting")
                 }
             }
             .decodeList<Appointment>()
 
         if (updated.isEmpty()) error("This appointment can no longer be cancelled")
 
-        appointment = null
-        peopleAhead = 0
         lastMessage = "Your appointment was cancelled."
         loadActive()
     }

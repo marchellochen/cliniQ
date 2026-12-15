@@ -1,6 +1,6 @@
 package com.example.cliniq
 
-import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,6 +13,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.cliniq.databinding.FragmentQueueBinding
+import com.example.cliniq.databinding.ItemQueueTicketBinding
+import com.example.cliniq.databinding.ViewVisitStepsBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -27,8 +29,8 @@ class QueueFragment : Fragment() {
 
     private val viewModel: QueueViewModel by viewModels()
 
-    // The QR code is only redrawn when the token changes
-    private var shownQr: String? = null
+    // One card per appointment id. Cards are updated in place, so a refresh doesn't make the page jump.
+    private val cards = mutableMapOf<Long, ItemQueueTicketBinding>()
 
     private val dateFormat = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
 
@@ -44,7 +46,6 @@ class QueueFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Pull down to refresh
         binding.swipeRefresh.setColorSchemeResources(R.color.teal)
         binding.swipeRefresh.setOnRefreshListener {
             viewLifecycleOwner.lifecycleScope.launch {
@@ -53,212 +54,190 @@ class QueueFragment : Fragment() {
             }
         }
 
-        // Draw whatever the ViewModel has
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect(::render)
             }
         }
 
-        // While this tab is on screen, refresh every 5 seconds.
-        // Stops when the ticket is completed and pauses when the tab is left.
+        // Refresh every 5 seconds while this tab is on screen. RESUMED, not STARTED:
+        // the home pager keeps the neighbouring tabs STARTED even when they are hidden.
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 while (true) {
                     viewModel.refresh()
-                    val status = (viewModel.state.value as? QueueState.Success)
-                        ?.data?.appointment?.status
-                    if (status == "done" || status == "completed") break
                     delay(5_000)
                 }
             }
         }
 
-        binding.btnCancel.setOnClickListener {
-            val appt = ClinicRepo.appointment ?: return@setOnClickListener
-
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Cancel appointment?")
-                .setMessage(
-                    if (appt.status == "booked") "Your booking (${appt.queueNo}) will be released."
-                    else "You'll lose your place in the queue (${appt.queueNo})."
-                )
-                .setNegativeButton("Keep it", null)
-                .setPositiveButton("Cancel appointment") { _, _ ->
-                    binding.btnCancel.isEnabled = false
-                    launchSafely(onDone = { binding.btnCancel.isEnabled = true }) {
-                        ClinicRepo.cancelAppointment()
-                        viewModel.refresh()
-                        toast("Appointment cancelled")
-                    }
-                }
-                .show()
-        }
-
-        binding.btnCheckIn.setOnClickListener {
-            binding.btnCheckIn.isEnabled = false
-            launchSafely(onDone = { binding.btnCheckIn.isEnabled = true }) {
-                ClinicRepo.checkIn()
-                viewModel.refresh()
-                toast("Checked in. You're in the queue!")
-            }
-        }
-
-        binding.btnDone.setOnClickListener {
-            binding.btnDone.isEnabled = false
-            launchSafely(onDone = { binding.btnDone.isEnabled = true }) {
-                ClinicRepo.completePickup()
-                viewModel.refresh()
-                toast("Medicine received. Session complete!")
-            }
+        binding.btnBookAppointment.setOnClickListener {
+            (requireActivity() as HomeActivity).showTab(R.id.nav_appointments)
         }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        shownQr = null
+        cards.clear()
         _binding = null
     }
 
     private fun render(state: QueueState) {
-        when (state) {
-            QueueState.Loading -> {
-                binding.layoutEmpty.isVisible = false
-                binding.layoutTicket.isVisible = false
-                binding.layoutPharmacy.isVisible = false
-                binding.prescriptionCard.root.isVisible = false
-            }
+        val tickets = (state as? QueueState.Success)?.tickets.orEmpty()
 
-            is QueueState.Error -> {
-                binding.tvEmpty.text = "Couldn't load your queue"
-                binding.tvEmptySub.text = "${state.message}\nPull down to try again."
-                binding.layoutEmpty.isVisible = true
-                binding.layoutTicket.isVisible = false
-                binding.layoutPharmacy.isVisible = false
-                binding.prescriptionCard.root.isVisible = false
-            }
-
-            is QueueState.Success -> renderTicket(state.data)
-        }
-    }
-
-    private fun renderTicket(data: QueueData) {
-        val appt = data.appointment
-        val status = appt?.status
-
-        binding.tvEmpty.text = "No active queue"
-        binding.tvEmptySub.text = "Book a doctor from Home to get a queue number."
-        binding.layoutEmpty.isVisible = appt == null
-        binding.layoutPharmacy.isVisible = status == "awaiting_medicine"
-        binding.layoutTicket.isVisible =
-            status == "booked" || status == "waiting" || status == "called" ||
-                status == "done" || status == "completed"
-
-        val prescription = data.prescription
-        binding.prescriptionCard.root.isVisible = prescription != null
-        if (prescription != null) {
-            binding.prescriptionCard.render(prescription, ClinicRepo.profile.allergies)
-        }
-
-        if (appt == null) {
-            shownQr = null
-            return
-        }
-
-        if (status == "awaiting_medicine") {
-            renderPharmacy(appt)
-            return
-        }
-
-        when (status) {
-            "called" -> setStatus("Your turn", R.drawable.bg_pill_amber, "#8A4B0A")
-            "booked" -> setStatus("Booked", R.drawable.bg_pill_blue, "#1F5F99")
-            "done", "completed" -> setStatus("Completed", R.drawable.bg_pill_green, "#1E6B3A")
-            else -> setStatus("Waiting", R.drawable.bg_pill_teal, "#0A5560")
-        }
-
-        val doctor = data.doctor
-        val room = doctor?.room?.takeIf { it.isNotBlank() }
-        binding.tvQueueNo.text = appt.queueNo
-        binding.tvDoctorName.text = doctor?.name.orEmpty()
-        binding.tvDoctorInfo.text = listOfNotNull(
-            doctor?.specialty?.takeIf { it.isNotBlank() },
-            room
-        ).joinToString(" · ")
-        binding.tvDoctorInfo.isVisible = binding.tvDoctorInfo.text.isNotEmpty()
-
-        val date = appt.appointmentDate?.let { runCatching { LocalDate.parse(it.take(10)) }.getOrNull() }
-        val isToday = date == LocalDate.now()
-        binding.tvSchedule.text = listOfNotNull(
-            if (isToday) "Today" else date?.format(dateFormat),
-            data.session?.replaceFirstChar { it.uppercase() },
-        ).joinToString(" · ")
-
-        val called = status == "called"
-        binding.layoutTurnBanner.isVisible = called
-        binding.layoutNext.isVisible = called
-        binding.tvTurnRoom.text = if (room != null) "Please go to $room now." else "Please go to the doctor's room now."
-
-        val showQr = status == "waiting" && !appt.qrToken.isNullOrBlank()
-        binding.layoutQr.isVisible = showQr
-        if (showQr && shownQr != appt.qrToken) {
-            binding.ivQr.setImageBitmap(qrBitmap(appt.qrToken!!))
-            shownQr = appt.qrToken
-        }
-
-        val serving = data.nowServing
-        binding.cardNowServing.isVisible = (status == "waiting" || called) && serving != null
-        binding.tvServingNo.text = serving?.queueNo ?: "–"
-        if (called) {
-            binding.tvServingNo.text = appt.queueNo
-            binding.tvServingNo.setTextColor(Color.parseColor("#8A4B0A"))
-            binding.tvServingSub.text = "that's you"
-            binding.tvServingSub.isVisible = true
-            binding.tvStat2Label.text = "Room"
-            binding.tvWaitingCount.text = room ?: "–"
-            binding.tvStat2Sub.isVisible = false
+        if (state is QueueState.Error) {
+            binding.tvEmpty.text = "Couldn't load your queue"
+            binding.tvEmptySub.text = "${state.message}\nPull down to try again."
         } else {
-            binding.tvServingNo.setTextColor(requireContext().getColor(R.color.ink))
-            binding.tvServingSub.isVisible = false
-            binding.tvStat2Label.text = "Ahead of you"
-            val ahead = ClinicRepo.peopleAhead
-            binding.tvWaitingCount.text = ahead.toString()
-            binding.tvStat2Sub.text = if (ahead == 1) "person" else "people"
-            binding.tvStat2Sub.isVisible = true
+            binding.tvEmpty.text = "No active queue"
+            binding.tvEmptySub.text = "Book a doctor to get a queue number."
+        }
+        binding.layoutEmpty.isVisible =
+            state is QueueState.Error || (state is QueueState.Success && tickets.isEmpty())
+        binding.btnBookAppointment.isVisible = state is QueueState.Success
+
+        showCards(tickets)
+    }
+
+    private fun showCards(tickets: List<QueueTicket>) {
+        val container = binding.layoutTickets
+        cards.keys.retainAll(tickets.map { it.appointment.id }.toSet())
+
+        val views = tickets.map { ticket ->
+            val card = cards.getOrPut(ticket.appointment.id) {
+                ItemQueueTicketBinding.inflate(layoutInflater, container, false)
+            }
+            bind(card, ticket)
+            card.root
         }
 
-        binding.btnCheckIn.isVisible = status == "booked" && isToday
-        binding.btnCancel.isVisible = status == "waiting" || status == "booked"
-    }
-
-    private fun renderPharmacy(appt: Appointment) {
-        val step = pharmacyStep(appt)
-        binding.tvPharmacyNo.text = appt.pharmacyQueueNo ?: "–"
-        binding.tvPharmacyFrom.text = "from ${appt.queueNo}"
-        binding.tvPharmacyHint.text = pharmacyHint(appt)
-        binding.pharmacyTracker.render(appt)
-
-        val ready = step == 2
-        binding.tvPharmacyStatus.text = when (step) {
-            0 -> "Sent to pharmacy"
-            1 -> "Preparing"
-            2 -> "Medicine ready"
-            else -> "Collected"
+        // Only rebuild the list when tickets were added, removed or reordered
+        if (views != (0 until container.childCount).map(container::getChildAt)) {
+            container.removeAllViews()
+            views.forEach(container::addView)
         }
-        binding.tvPharmacyStatus.setBackgroundResource(if (ready) R.drawable.bg_pill_amber else R.drawable.bg_pill_teal)
-        binding.tvPharmacyStatus.setTextColor(Color.parseColor(if (ready) "#8A4B0A" else "#0A5560"))
-        binding.tvPharmacyHint.setBackgroundResource(if (ready) R.drawable.bg_note_amber else R.drawable.bg_info_box)
-        binding.tvPharmacyHint.setTextColor(Color.parseColor(if (ready) "#6B3A06" else "#0A5560"))
-
-        binding.btnDone.isVisible = appt.pharmacyStatus == null || appt.pharmacyStatus == "ready"
     }
 
-    private fun setStatus(text: String, background: Int, color: String) {
-        binding.tvStatus.text = text
-        binding.tvStatus.setBackgroundResource(background)
-        binding.tvStatus.setTextColor(Color.parseColor(color))
+    private fun bind(card: ItemQueueTicketBinding, ticket: QueueTicket) {
+        val appt = ticket.appointment
+        val status = appt.visitStatus
+        val doctor = ticket.doctor
+        val room = doctor?.room?.takeIf { it.isNotBlank() }
+
+        card.tvStatus.showStatus(appt)
+
+        val date = appt.visitDate
+        card.tvSchedule.text = listOfNotNull(
+            if (date == LocalDate.now()) "Today" else date?.format(dateFormat),
+            ticket.session?.replaceFirstChar { it.uppercase() },
+        ).joinToString(" · ")
+
+        card.tvQueueNo.text = appt.queueNo
+        card.tvDoctorName.text = doctor?.name ?: "Doctor #${appt.doctorId}"
+        card.tvRoom.text = room.orEmpty()
+        card.tvRoom.isVisible = room != null
+
+        card.steps.root.isVisible = status != null
+        if (status != null) card.steps.showStep(status.step)
+
+        card.tvMessage.text = when (status) {
+            VisitStatus.WAITING -> "Please check in at reception"
+            VisitStatus.CHECKED_IN -> "Checked in – waiting for the doctor"
+            VisitStatus.CALLED -> "It's your turn! Please go to ${room ?: "the doctor's room"}"
+            VisitStatus.IN_PHARMACY -> "Please go to the pharmacy"
+            else -> "Status: ${appt.status}"
+        }
+        val called = status == VisitStatus.CALLED
+        card.tvMessage.setBackgroundResource(if (called) R.drawable.bg_note_primary else R.drawable.bg_info_box)
+        card.tvMessage.setTextColor(requireContext().getColor(if (called) R.color.white else R.color.teal_dark))
+
+        card.layoutPharmacyNo.isVisible = status == VisitStatus.IN_PHARMACY
+        card.tvPharmacyNo.text = appt.pharmacyQueueNo ?: "–"
+
+        val serving = ticket.nowServing
+        card.layoutNowServing.isVisible = serving != null
+        card.tvServingNo.text = serving?.queueNo ?: "–"
+        card.tvWaitingCount.text = serving?.waitingCount?.toString() ?: "–"
+
+        bindQr(card, appt)
+        bindVitals(card, appt)
+        bindResult(card, ticket)
+
+        card.btnCancel.isVisible = status == VisitStatus.WAITING
+        card.btnCancel.setOnClickListener { confirmCancel(appt) }
     }
 
-    private fun toast(msg: String) =
-        Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+    private fun bindQr(card: ItemQueueTicketBinding, appt: Appointment) {
+        val token = appt.qrToken?.takeIf {
+            it.isNotBlank() &&
+                appt.visitStatus != VisitStatus.DONE && appt.visitStatus != VisitStatus.CANCELLED
+        }
+        card.layoutQr.isVisible = token != null
+
+        // The image is only redrawn when the token changes
+        if (token != null && card.ivQr.tag != token) {
+            card.ivQr.setImageBitmap(qrBitmap(token))
+            card.ivQr.tag = token
+        }
+    }
+
+    private fun bindVitals(card: ItemQueueTicketBinding, appt: Appointment) {
+        card.cardVitals.isVisible = (appt.visitStatus?.step ?: 0) >= VisitStatus.CHECKED_IN.step
+
+        val systolic = appt.bloodPressureSystolic
+        val diastolic = appt.bloodPressureDiastolic
+        card.tvBloodPressure.text =
+            if (systolic != null && diastolic != null) "$systolic/$diastolic mmHg" else "–"
+        card.tvTemperature.text = appt.bodyTemperature?.let { "${number(it)} °C" } ?: "–"
+
+        card.rowHeartRate.isVisible = appt.heartRate != null
+        card.tvHeartRate.text = "${appt.heartRate} bpm"
+        card.rowWeight.isVisible = appt.weightKg != null
+        card.tvWeight.text = appt.weightKg?.let { "${number(it)} kg" }.orEmpty()
+    }
+
+    private fun bindResult(card: ItemQueueTicketBinding, ticket: QueueTicket) {
+        card.cardResult.isVisible = ticket.appointment.visitStatus == VisitStatus.IN_PHARMACY
+        card.tvDiagnosis.text = ticket.result?.diagnosis?.takeIf { it.isNotBlank() } ?: "–"
+        card.tvNotes.text = ticket.result?.notes?.takeIf { it.isNotBlank() } ?: "–"
+        card.tvPrescription.text =
+            ticket.appointment.prescription?.takeIf { it.isNotBlank() } ?: "No medicine prescribed"
+    }
+
+    /** 70.0 becomes "70", 36.5 stays "36.5". */
+    private fun number(value: Double) = value.toString().removeSuffix(".0")
+
+    private fun ViewVisitStepsBinding.showStep(current: Int) {
+        val icons = listOf(ivStep1, ivStep2, ivStep3, ivStep4)
+        val titles = listOf(tvStep1, tvStep2, tvStep3, tvStep4)
+
+        icons.zip(titles).forEachIndexed { i, (icon, title) ->
+            val done = i < current || current == VisitStatus.DONE.step
+
+            icon.setImageResource(
+                when {
+                    done -> R.drawable.ic_check_circle
+                    i == current -> R.drawable.bg_circle
+                    else -> R.drawable.bg_circle_outline
+                }
+            )
+            title.setTextColor(root.context.getColor(if (i <= current) R.color.ink else R.color.muted))
+            title.setTypeface(null, if (i == current) Typeface.BOLD else Typeface.NORMAL)
+        }
+    }
+
+    private fun confirmCancel(appt: Appointment) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Cancel appointment?")
+            .setMessage("Your booking (${appt.queueNo}) will be released.")
+            .setNegativeButton("Keep it", null)
+            .setPositiveButton("Cancel appointment") { _, _ ->
+                launchSafely {
+                    ClinicRepo.cancelAppointment(appt.id)
+                    viewModel.refresh()
+                    Toast.makeText(requireContext(), "Appointment cancelled", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .show()
+    }
 }

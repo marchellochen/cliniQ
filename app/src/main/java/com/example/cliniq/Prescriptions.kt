@@ -1,66 +1,9 @@
 package com.example.cliniq
 
-import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.widget.LinearLayout
 import androidx.core.view.isVisible
 import com.example.cliniq.databinding.ItemMedicineBinding
-import com.example.cliniq.databinding.ViewPharmacyTrackerBinding
-import com.example.cliniq.databinding.ViewPrescriptionBinding
-
-fun pharmacyStep(appt: Appointment): Int = when {
-    appt.status == "completed" || appt.status == "done" -> 3
-    appt.pharmacyStatus == "ready" -> 2
-    appt.pharmacyStatus == "preparing" -> 1
-    else -> 0
-}
-
-fun pharmacyHint(appt: Appointment): String = when (pharmacyStep(appt)) {
-    0 -> "Your prescription has been sent to the pharmacy."
-    1 -> "The pharmacist is preparing your medicine."
-    2 -> "Your medicine is ready! Please go to the pharmacy counter."
-    else -> "Medicine received. Get well soon!"
-}
-
-fun ViewPharmacyTrackerBinding.render(appt: Appointment) {
-    val current = pharmacyStep(appt)
-    val context = root.context
-
-    val icons = listOf(ivStep1, ivStep2, ivStep3, ivStep4)
-    val titles = listOf(tvStep1, tvStep2, tvStep3, tvStep4)
-
-    icons.zip(titles).forEachIndexed { i, (icon, title) ->
-        val done = i < current || current == 3
-
-        icon.setImageResource(
-            when {
-                done -> R.drawable.ic_check_circle
-                i == current -> R.drawable.bg_circle
-                else -> R.drawable.bg_circle_outline
-            }
-        )
-        title.setTextColor(
-            context.getColor(if (i <= current) R.color.dark_navy else R.color.gray)
-        )
-        title.setTypeface(null, if (i == current && !done) Typeface.BOLD else Typeface.NORMAL)
-    }
-}
-
-fun ViewPrescriptionBinding.render(prescription: Prescription, allergies: String?) {
-    tvDiagnosis.text = prescription.diagnosis?.takeIf { it.isNotBlank() } ?: "–"
-
-    tvNotes.text = prescription.notes.orEmpty()
-    groupNotes.isVisible = !prescription.notes.isNullOrBlank()
-
-    val matches = allergyMatches(prescription.items, allergies)
-    layoutMedicines.showMedicines(prescription.items, matches.map { it.first }.toSet())
-    tvNoMedicine.isVisible = prescription.items.isEmpty()
-
-    tvAllergyWarning.isVisible = matches.isNotEmpty()
-    tvAllergyWarning.text = matches.joinToString("\n") { (medicine, allergy) ->
-        "$medicine may match your allergy \"$allergy\". Ask the pharmacist first."
-    }
-}
 
 fun LinearLayout.showMedicines(items: List<PrescriptionItem>, flagged: Set<String> = emptySet()) {
     removeAllViews()

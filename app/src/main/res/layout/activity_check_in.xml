@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ground"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_screen_header" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    style="@style/CliniqEyebrow"
+                    android:text="Queue number" />
+
+                <TextView
+                    android:id="@+id/tvQueueNo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/ink"
+                    android:textSize="40sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/ink"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvAllergies"
+                    style="@style/CliniqAllergyNote" />
+
+                <TextView
+                    android:id="@+id/tvNoAllergies"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="No known allergies"
+                    android:textColor="@color/muted"
+                    android:textSize="13sp" />
+
+                <include
+                    android:id="@+id/rowAge"
+                    layout="@layout/view_label_value" />
+
+                <include
+                    android:id="@+id/rowGender"
+                    layout="@layout/view_label_value" />
+
+                <include
+                    android:id="@+id/rowBloodType"
+                    layout="@layout/view_label_value" />
+
+                <include
+                    android:id="@+id/rowDoctor"
+                    layout="@layout/view_label_value" />
+
+                <include
+                    android:id="@+id/rowRoom"
+                    layout="@layout/view_label_value" />
+
+                <include
+                    android:id="@+id/rowSession"
+                    layout="@layout/view_label_value" />
+
+                <include
+                    android:id="@+id/rowInsurance"
+                    layout="@layout/view_label_value" />
+
+                <include
+                    android:id="@+id/rowSymptoms"
+                    layout="@layout/view_label_value" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Vitals"
+                android:textColor="@color/ink"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/SignupLabel"
+                android:text="Systolic (mmHg)" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilSystolic"
+                style="@style/SignupField">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etSystolic"
+                    style="@style/SignupInput"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/SignupLabel"
+                android:text="Diastolic (mmHg)" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilDiastolic"
+                style="@style/SignupField">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etDiastolic"
+                    style="@style/SignupInput"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/SignupLabel"
+                android:text="Body temperature (°C)" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilTemperature"
+                style="@style/SignupField">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etTemperature"
+                    style="@style/SignupInput"
+                    android:inputType="numberDecimal"
+                    android:digits="0123456789.," />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/SignupLabel"
+                android:text="Heart rate (bpm, optional)" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilHeartRate"
+                style="@style/SignupField">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etHeartRate"
+                    style="@style/SignupInput"
+                    android:inputType="number" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/SignupLabel"
+                android:text="Weight (kg, optional)" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilWeight"
+                style="@style/SignupField">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etWeight"
+                    style="@style/SignupInput"
+                    android:inputType="numberDecimal"
+                    android:digits="0123456789.," />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <ProgressBar
+                android:id="@+id/progress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_top_divider"
+        android:paddingStart="20dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="16dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCheckIn"
+            style="@style/CliniqPrimaryButton"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="Check In" />
+    </FrameLayout>
+</LinearLayout>

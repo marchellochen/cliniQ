@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_scan"
+        android:icon="@drawable/ic_nav_scan"
+        android:title="Scan" />
+
+    <item
+        android:id="@+id/nav_reception"
+        android:icon="@drawable/ic_nav_appointment"
+        android:title="Reception" />
+
+    <item
+        android:id="@+id/nav_pharmacy"
+        android:icon="@drawable/ic_nav_pharmacy"
+        android:title="Pharmacy" />
+
+    <item
+        android:id="@+id/nav_staff_profile"
+        android:icon="@drawable/ic_nav_profile"
+        android:title="Profile" />
+
+</menu>

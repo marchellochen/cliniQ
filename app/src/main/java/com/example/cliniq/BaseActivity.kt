@@ -1,6 +1,7 @@
 package com.example.cliniq
 
 import android.content.Intent
+import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -38,6 +39,26 @@ fun AppCompatActivity.launchSafely(
 
 /** Shared helpers for every screen except Login and Signup. */
 open class BaseActivity : AppCompatActivity() {
+
+    /** The only role allowed to see this screen. */
+    protected open val requiredRole: UserRole = UserRole.PATIENT
+
+    /**
+     * Sends anyone with another role (or no known role, e.g. after Android restarted the app)
+     * back through Login, which opens the right home. Subclasses that do work in onCreate
+     * and are not for patients should return early when [isFinishing] is true.
+     */
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        if (SessionHolder.role != requiredRole) {
+            startActivity(
+                Intent(this, LoginActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            )
+            finish()
+        }
+    }
 
     protected fun setupHeader(header: ViewScreenHeaderBinding, title: String, subtitle: String? = null) {
         supportActionBar?.hide()

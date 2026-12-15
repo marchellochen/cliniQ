@@ -1,6 +1,5 @@
 package com.example.cliniq
 
-import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,6 +11,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.cliniq.databinding.FragmentHistoryBinding
 import com.example.cliniq.databinding.ItemHistoryBinding
 import kotlinx.coroutines.CancellationException
+import java.text.DecimalFormat
+import java.text.DecimalFormatSymbols
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
@@ -55,22 +56,28 @@ class HistoryFragment : Fragment() {
         ClinicRepo.loadDoctors()
         val items = ClinicRepo.loadHistory()
 
-        val prescriptions = try {
-            ClinicRepo.loadPrescriptions(items.map { it.id })
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            emptyMap()
-        }
+        val ids = items.map { it.id }
+        val prescriptions = orEmptyMap { ClinicRepo.loadPrescriptions(ids) }
+        val results = orEmptyMap { ClinicRepo.loadResults(ids) }
 
-        binding.rvHistory.adapter = HistoryAdapter(items, prescriptions)
+        binding.rvHistory.adapter = HistoryAdapter(items, prescriptions, results)
         binding.tvEmpty.isVisible = items.isEmpty()
+    }
+
+    /** The visit list is still shown if these extra details fail to load. */
+    private suspend fun <T> orEmptyMap(block: suspend () -> Map<Long, T>): Map<Long, T> = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        emptyMap()
     }
 }
 
 class HistoryAdapter(
     private val items: List<Appointment>,
     private val prescriptions: Map<Long, Prescription>,
+    private val results: Map<Long, AppointmentResult>,
 ) : RecyclerView.Adapter<HistoryAdapter.ViewHolder>() {
 
     class ViewHolder(val binding: ItemHistoryBinding) : RecyclerView.ViewHolder(binding.root)
@@ -98,20 +105,11 @@ class HistoryAdapter(
         b.tvSymptoms.text = appt.symptoms
         b.tvSymptoms.isVisible = appt.symptoms.isNotBlank() && appt.symptoms != "-"
 
-        val (label, background, color) = when (appt.status) {
-            "booked" -> Triple("Booked", R.drawable.bg_pill_blue, "#1F5F99")
-            "waiting" -> Triple("Waiting", R.drawable.bg_pill_teal, "#0A5560")
-            "called" -> Triple("Your turn", R.drawable.bg_pill_amber, "#8A4B0A")
-            "awaiting_medicine" -> Triple("Medicine", R.drawable.bg_pill_amber, "#8A4B0A")
-            "completed", "done" -> Triple("Completed", R.drawable.bg_pill_green, "#1E6B3A")
-            else -> Triple("Cancelled", R.drawable.bg_pill_gray, "#5B6B6D")
-        }
-        b.tvStatus.text = label
-        b.tvStatus.setBackgroundResource(background)
-        b.tvStatus.setTextColor(Color.parseColor(color))
+        b.tvStatus.showStatus(appt)
 
         val prescription = prescriptions[appt.id]
         b.layoutPrescription.isVisible = prescription != null
+        bindVisit(b, appt, prescription)
         if (prescription != null) {
             b.root.setOnClickListener {
                 PrescriptionDetailActivity.open(
@@ -127,8 +125,30 @@ class HistoryAdapter(
         }
     }
 
+    /** Diagnosis, medicine and payment of a finished visit. */
+    private fun bindVisit(b: ItemHistoryBinding, appt: Appointment, old: Prescription?) {
+        b.layoutVisit.isVisible = appt.visitStatus == VisitStatus.DONE
+        if (appt.visitStatus != VisitStatus.DONE) return
+
+        // Visits from the earlier flow keep these in the prescriptions table instead
+        val diagnosis = results[appt.id]?.diagnosis?.takeIf { it.isNotBlank() }
+            ?: old?.diagnosis?.takeIf { it.isNotBlank() }
+        b.tvDiagnosis.text = diagnosis ?: "–"
+        b.tvPrescription.text = appt.prescription?.takeIf { it.isNotBlank() }
+            ?: old?.items?.takeIf { it.isNotEmpty() }?.joinToString { it.medicineName }
+            ?: "No medicine prescribed"
+
+        b.tvRedeemed.isVisible = appt.medicineRedeemed != null
+        b.tvRedeemed.text =
+            if (appt.medicineRedeemed == true) "Medicine redeemed" else "Medicine not redeemed"
+
+        b.rowPayment.isVisible = appt.paymentAmount != null
+        b.tvPayment.text = appt.paymentAmount?.let(::formatRupiah).orEmpty()
+    }
+
     private fun dateText(appt: Appointment): String {
-        if (appt.status == "booked" && appt.appointmentDate != null) {
+        val started = appt.visitStatus != VisitStatus.WAITING && appt.visitStatus != VisitStatus.CANCELLED
+        if ((appt.visitStatus == VisitStatus.WAITING || started) && appt.appointmentDate != null) {
             return runCatching { LocalDate.parse(appt.appointmentDate.take(10)).format(dateOnly) }
                 .getOrDefault(appt.appointmentDate)
         }
@@ -136,4 +156,10 @@ class HistoryAdapter(
             OffsetDateTime.parse(appt.createdAt).atZoneSameInstant(ZoneId.systemDefault()).format(dateTime)
         }.getOrDefault(appt.createdAt.orEmpty())
     }
+}
+
+/** 150000.0 becomes "Rp 150.000". */
+fun formatRupiah(amount: Double): String {
+    val symbols = DecimalFormatSymbols(Locale.ROOT).apply { groupingSeparator = '.' }
+    return "Rp " + DecimalFormat("#,##0", symbols).format(amount)
 }
