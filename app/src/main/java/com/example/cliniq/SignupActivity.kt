@@ -370,8 +370,9 @@ class SignupActivity : AppCompatActivity() {
             if (ClinicRepo.hasSession()) {
                 runCatching { ClinicRepo.saveProfile(profile) }
 
+                // Login looks up the role and opens the matching home
                 startActivity(
-                    Intent(this, HomeActivity::class.java)
+                    Intent(this, LoginActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
                 )
                 finish()

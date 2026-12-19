@@ -49,8 +49,8 @@ class AppointmentFragment : Fragment() {
     private fun load() {
         launchSafely(onDone = { _binding?.swipeRefresh?.isRefreshing = false }) {
             if (ClinicRepo.doctors.isEmpty()) ClinicRepo.loadDoctors()
-            ClinicRepo.refreshActive()
-            val scheduleId = ClinicRepo.appointment?.takeIf { it.status == "booked" }?.scheduleId
+            ClinicRepo.loadActive()
+            val scheduleId = ClinicRepo.appointment?.takeIf { it.isUpcoming }?.scheduleId
             if (scheduleId != null && scheduleId !in sessions) {
                 ClinicRepo.loadSchedule(scheduleId)?.let { sessions[scheduleId] = it }
             }
@@ -64,7 +64,7 @@ class AppointmentFragment : Fragment() {
         binding.tvSpecialtyCount.text = if (doctors.isEmpty()) "" else "$specialties specialties"
         binding.tvDoctorCount.text = if (doctors.isEmpty()) "" else "${doctors.size} doctors"
 
-        val appt = ClinicRepo.appointment?.takeIf { it.status == "booked" }
+        val appt = ClinicRepo.appointment?.takeIf { it.isUpcoming }
         binding.layoutNextVisit.isVisible = appt != null
         if (appt == null) return
 

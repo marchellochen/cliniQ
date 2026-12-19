@@ -29,9 +29,6 @@ class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
-    // =====================================
-    // CREATE VIEW
-    // =====================================
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -45,9 +42,6 @@ class HomeFragment : Fragment() {
     }
 
 
-    // =====================================
-    // VIEW INITIALIZATION
-    // =====================================
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -58,16 +52,6 @@ class HomeFragment : Fragment() {
         binding.cardSearch.setOnClickListener { openSpecialties(DoctorsActivity.FLOW_QUEUE) }
         binding.tvSeeAll.setOnClickListener { openSpecialties(DoctorsActivity.FLOW_QUEUE) }
 
-        binding.btnScanQr.setOnClickListener {
-            startActivity(Intent(requireContext(), StaffScanActivity::class.java))
-        }
-        binding.btnConsultations.setOnClickListener {
-            startActivity(Intent(requireContext(), ConsultationsActivity::class.java))
-        }
-        binding.btnPharmacy.setOnClickListener {
-            startActivity(Intent(requireContext(), PharmacyActivity::class.java))
-        }
-
         binding.cardActive.setOnClickListener { showQueueTab() }
         binding.cardUpcoming.setOnClickListener { showQueueTab() }
     }
@@ -76,16 +60,12 @@ class HomeFragment : Fragment() {
         (requireActivity() as HomeActivity).showTab(R.id.nav_queue)
     }
 
-    // =====================================
-    // NAVIGATION
-    // =====================================
 
     private fun openSpecialties(flow: String) {
 
         val context = requireContext()
         val host = requireActivity() as HomeActivity
 
-        // Activate the correct bottom navigation tab.
         val targetTab = if (flow == DoctorsActivity.FLOW_QUEUE) {
             R.id.nav_queue
         } else {
@@ -94,7 +74,6 @@ class HomeFragment : Fragment() {
 
         host.showTab(targetTab)
 
-        // Open specialty selection and pass the booking flow.
         val intent = Intent(
             context,
             SpecialtiesActivity::class.java
@@ -141,9 +120,6 @@ class HomeFragment : Fragment() {
     }
 
 
-    // =====================================
-    // REFRESH HOME DATA
-    // =====================================
 
     override fun onResume() {
         super.onResume()
@@ -173,19 +149,15 @@ class HomeFragment : Fragment() {
         binding.tvPatientName.text = ClinicRepo.displayName
         binding.tvAvatar.text = initials(ClinicRepo.displayName)
 
-        binding.layoutStaff.isVisible = ClinicRepo.profile.isStaff == true
-
         val message = ClinicRepo.lastMessage
         binding.tvMessage.isVisible = message != null
         binding.tvMessage.text = message.orEmpty()
 
         val appt = ClinicRepo.appointment
-        val today = LocalDate.now().toString()
-        val day = appt?.appointmentDate?.take(10)
-        val bookedLater = appt?.status == "booked" && day != null && day != today
+        val later = appt?.visitDate?.isAfter(LocalDate.now()) == true
 
-        renderActive(appt?.takeUnless { bookedLater })
-        renderUpcoming(appt?.takeIf { it.status == "booked" })
+        renderActive(appt?.takeUnless { later })
+        renderUpcoming(appt?.takeIf { it.isUpcoming })
         renderSpecialties()
     }
 
@@ -203,44 +175,26 @@ class HomeFragment : Fragment() {
         binding.btnTicket.text = "View ticket"
         binding.tvQueueDescription.text = doctorLine
 
-        when (appt.status) {
-            "booked" -> {
-                binding.tvQueueStatus.text = "Today's appointment"
-                setActivePill("Check in", R.drawable.bg_pill_amber, "#8A4B0A")
-                binding.tvQueueDescription.text = "Check in when you arrive at the clinic."
-            }
-            "called" -> {
-                binding.tvQueueStatus.text = "Today's queue"
-                setActivePill("Your turn", R.drawable.bg_pill_amber, "#8A4B0A")
-                binding.tvQueueDescription.text =
-                    if (room != null) "Please go to $room now." else "Please go to the doctor's room now."
-            }
-            "awaiting_medicine" -> {
-                val ready = appt.pharmacyStatus == "ready"
-                binding.tvQueueStatus.text = "Pharmacy"
+        val status = appt.visitStatus
+        binding.tvQueueStatus.text = "Today's visit"
+        setActivePill(
+            status?.label ?: appt.status,
+            status?.pill ?: R.drawable.bg_pill_gray,
+            status?.pillText ?: "#5B6B6D"
+        )
+
+        when (status) {
+            VisitStatus.WAITING -> binding.tvQueueDescription.text = "Please check in at reception"
+            VisitStatus.CHECKED_IN -> binding.tvQueueDescription.text = "Checked in – waiting for the doctor"
+            VisitStatus.CALLED -> binding.tvQueueDescription.text =
+                "It's your turn! Please go to ${room ?: "the doctor's room"}"
+            VisitStatus.IN_PHARMACY -> {
                 binding.tvActiveLabel.text = "Pharmacy number"
                 binding.tvActive.text = appt.pharmacyQueueNo ?: "–"
-                if (ready) setActivePill("Medicine ready", R.drawable.bg_pill_amber, "#8A4B0A")
-                else setActivePill("Preparing", R.drawable.bg_pill_teal, "#0A5560")
-                binding.tvQueueDescription.text = pharmacyHint(appt)
+                binding.tvQueueDescription.text = "Please go to the pharmacy"
                 binding.btnTicket.text = "Details"
             }
-            "done", "completed" -> {
-                binding.tvQueueStatus.text = "Today's visit"
-                setActivePill("Completed", R.drawable.bg_pill_green, "#1E6B3A")
-            }
-            else -> {
-                val ahead = ClinicRepo.peopleAhead
-                binding.tvQueueStatus.text = "Today's queue"
-                setActivePill(
-                    if (ahead == 0) "You're next" else "$ahead ahead of you",
-                    R.drawable.bg_pill_amber,
-                    "#8A4B0A"
-                )
-                binding.layoutActiveSide.isVisible = true
-                binding.tvActiveSideLabel.text = "Ahead of you"
-                binding.tvActiveSide.text = ahead.toString()
-            }
+            else -> Unit
         }
     }
 

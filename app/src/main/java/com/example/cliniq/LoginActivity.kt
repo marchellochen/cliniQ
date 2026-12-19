@@ -7,15 +7,23 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.cliniq.databinding.ActivityLoginBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.jan.supabase.auth.auth
+import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
     private lateinit var binding: ActivityLoginBinding
+    private val sessionViewModel: SessionViewModel by viewModels()
+    private var roleErrorDialog: androidx.appcompat.app.AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(
@@ -33,11 +41,18 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
-        // Already logged in from a previous run? Skip straight to Home.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                sessionViewModel.state.collect(::render)
+            }
+        }
+
+        // Already logged in from a previous run? Skip straight to that role's home.
         binding.root.visibility = View.INVISIBLE
-        launchSafely(onDone = { binding.root.visibility = View.VISIBLE }) {
+        launchSafely {
             supabase.auth.awaitInitialization()
-            if (ClinicRepo.hasSession()) goHome()
+            if (ClinicRepo.hasSession()) sessionViewModel.resolveRole()
+            else binding.root.visibility = View.VISIBLE
         }
 
         binding.btnLogin.setOnClickListener {
@@ -50,7 +65,7 @@ class LoginActivity : AppCompatActivity() {
             binding.btnLogin.isEnabled = false
             launchSafely(
                 onDone = {
-                    binding.btnLogin.isEnabled = true
+                    binding.btnLogin.isEnabled = sessionViewModel.state.value !is SessionState.Loading
                 },
                 onError = { e ->
                     if (e.message?.contains("invalid_credentials", ignoreCase = true) == true) {
@@ -74,7 +89,7 @@ class LoginActivity : AppCompatActivity() {
                 }
             ) {
                 ClinicRepo.signIn(email, pass)
-                goHome()
+                sessionViewModel.resolveRole()
             }
         }
         binding.tvForgotPassword.setOnClickListener {
@@ -109,8 +124,45 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun goHome() {
-        startActivity(Intent(this, HomeActivity::class.java))
+    private fun render(state: SessionState) {
+        binding.btnLogin.isEnabled = state !is SessionState.Loading
+
+        when (state) {
+            is SessionState.Ready -> openHome(state.role)
+            is SessionState.Failed -> {
+                binding.root.visibility = View.VISIBLE
+                showRoleError(state.message)
+            }
+            else -> Unit
+        }
+    }
+
+    private fun showRoleError(message: String) {
+        if (roleErrorDialog?.isShowing == true) return
+
+        roleErrorDialog = MaterialAlertDialogBuilder(this)
+            .setTitle("Couldn't load your account")
+            .setMessage(message)
+            .setCancelable(false)
+            .setPositiveButton("Try again") { _, _ -> sessionViewModel.resolveRole() }
+            .setNegativeButton("Log out") { _, _ ->
+                sessionViewModel.reset()
+                launchSafely { ClinicRepo.logout() }
+            }
+            .show()
+    }
+
+    /** Clears the back stack, so Back never returns to Login. */
+    private fun openHome(role: UserRole) {
+        val home = when (role) {
+            UserRole.PATIENT -> HomeActivity::class.java
+            UserRole.DOCTOR -> DoctorHomeActivity::class.java
+            UserRole.ADMIN -> AdminHomeActivity::class.java
+        }
+        startActivity(
+            Intent(this, home)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        )
         finish()
     }
 }
