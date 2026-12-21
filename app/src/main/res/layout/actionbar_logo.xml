@@ -5,18 +5,11 @@
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="clini"
-        android:textColor="@color/teal_dark"
-        android:textSize="20sp"
-        android:textStyle="bold" />
-
     <ImageView
-        android:layout_width="30dp"
-        android:layout_height="30dp"
-        android:contentDescription="Q"
+        android:layout_width="wrap_content"
+        android:layout_height="26dp"
+        android:adjustViewBounds="true"
+        android:contentDescription="CliniQ"
         android:scaleType="fitCenter"
-        android:src="@drawable/cliniq_login_logo" />
+        android:src="@drawable/cliniq_logo" />
 </LinearLayout>
