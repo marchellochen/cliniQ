@@ -11,11 +11,12 @@
 
     <TextView
         android:id="@+id/tvQueueNo"
-        android:layout_width="64dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:ellipsize="end"
+        android:layout_marginEnd="12dp"
         android:fontFeatureSettings="tnum"
         android:maxLines="1"
+        android:minWidth="72dp"
         android:textColor="@color/teal_dark"
         android:textSize="22sp"
         android:textStyle="bold" />
