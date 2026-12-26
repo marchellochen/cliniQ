@@ -1,0 +1,9 @@
+## This file must *NOT* be checked into Version Control Systems,
+# as it contains information specific to your local configuration.
+#
+# Location of the SDK. This is only used by Gradle.
+# For customization when using a Version Control System, please read the
+# header note.
+#Wed Oct 07 17:32:05 WIB 2026
+SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9xc3VidWdzbXJ2dW93c3BiY2pnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEzODQ4OTksImV4cCI6MjEwNjk2MDg5OX0.L_VmnEnk8-vSq7KcS3pIDW9GwOxhtqzNPI41xHODoDU
+SUPABASE_URL=https://oqsubugsmrvuowspbcjg.supabase.co

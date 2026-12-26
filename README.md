@@ -1,5 +1,15 @@
 # cliniQ
 
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Android](https://img.shields.io/badge/Android-API%2026%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/)
+[![Supabase](https://img.shields.io/badge/Supabase-Backend-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Material Design](https://img.shields.io/badge/Material-Components-6750A4?style=for-the-badge&logo=materialdesign&logoColor=white)](https://github.com/material-components/material-components-android)
+[![Gradle](https://img.shields.io/badge/Gradle-9.3.0-02303A?style=for-the-badge&logo=gradle&logoColor=white)](https://gradle.org/)
+[![Ktor](https://img.shields.io/badge/Ktor-3.3.0-087CFA?style=for-the-badge&logo=ktor&logoColor=white)](https://ktor.io/)
+[![ZXing](https://img.shields.io/badge/ZXing-QR%20Codes-22577A?style=for-the-badge)](https://github.com/zxing/zxing)
+[![Coil](https://img.shields.io/badge/Coil-Image%20Loading-56A5E8?style=for-the-badge)](https://coil-kt.github.io/coil/)
+[![Coroutines](https://img.shields.io/badge/Kotlin-Coroutines-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://github.com/Kotlin/kotlinx.coroutines)
+
 **Skip the waiting room.** cliniQ is an Android app that moves a clinic's queue, check-in, consultation and pharmacy steps onto phones, so patients can book ahead, follow their place in line, and arrive with their details already on record.
 
 > Course project supporting **SDG 3: Good Health and Well-being** (target 3.8, access to quality essential health-care services and safe, effective medicines).
